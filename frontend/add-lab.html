@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Add Lab - Exam Seating System</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #E8F7FF;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        width: 450px;
+        margin: 40px auto;
+        background: white;
+        padding: 25px 40px;
+        border-radius: 14px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+        border: 1px solid #d9e6f2;
+    }
+
+    h1 {
+        text-align: center;
+        color: #01579B;
+        margin-bottom: 20px;
+        font-size: 28px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 15px;
+        color: #013A63;
+        margin-bottom: 6px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #bcd2e6;
+        font-size: 14px;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 12px;
+        background: #01579B;
+        border-radius: 8px;
+        border: none;
+        color: white;
+        font-size: 16px;
+        margin-top: 10px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .submit-btn:hover {
+        background: #003c6e;
+        transform: translateY(-3px);
+    }
+
+    .back-link {
+        margin-top: 15px;
+        display: block;
+        text-align: center;
+        color: #003c6e;
+        font-size: 14px;
+        text-decoration: none;
+    }
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Add Lab</h1>
+
+    <div class="form-group">
+        <label>Block Name</label>
+        <input type="text" id="blockName" placeholder="Enter Block Name (Example: Block B)">
+    </div>
+
+    <div class="form-group">
+        <label>Number of Labs in this Block</label>
+        <input type="number" id="noOfLabs" placeholder="Enter number of labs">
+    </div>
+
+    <div class="form-group">
+        <label>No. of Computers in Each Lab</label>
+        <input type="number" id="noOfSystems" placeholder="Enter number of systems in each lab">
+    </div>
+
+    <button class="submit-btn" onclick="saveLab()">Save Lab</button>
+
+    <a href="admin-dashboard.html" class="back-link">⬅ Back to Dashboard</a>
+</div>
+
+
+<script>
+function saveLab() {
+    const block = document.getElementById("blockName").value;
+    const labs = document.getElementById("noOfLabs").value;
+    const systems = document.getElementById("noOfSystems").value;
+
+    if (!block || !labs || !systems) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    fetch("http://localhost:3000/lab/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            block: block,
+            labs: labs,
+            systems: systems
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert("Lab Block Added Successfully!");
+        } else {
+            alert("Error adding lab details");
+        }
+    })
+    .catch(err => alert("Server Error: " + err));
+}
+</script>
+
+</body>
+</html>

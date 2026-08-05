@@ -1,0 +1,254 @@
+<!-- 
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Exam Seating Arrangement System</title>
+
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+body{
+    height:100vh;
+    margin:0;
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+    url("https://images.unsplash.com/photo-1588072432836-e10032774350");
+    background-size:cover;
+    background-position:center;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.main-box{
+    background:white;
+    padding:40px;
+    border-radius:15px;
+    width:420px;
+    text-align:center;
+    box-shadow:0 15px 35px rgba(0,0,0,0.3);
+}
+
+.title{
+    font-size:30px;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.subtitle{
+    color:gray;
+    margin-bottom:30px;
+}
+
+.role-card{
+    padding:18px;
+    border-radius:10px;
+    margin-bottom:15px;
+    text-decoration:none;
+    display:block;
+    color:white;
+    font-size:18px;
+    transition:0.3s;
+}
+
+.student{
+    background:linear-gradient(45deg,#007bff,#00c6ff);
+}
+
+.staff{
+    background:linear-gradient(45deg,#28a745,#7ed957);
+}
+
+.admin{
+    background:linear-gradient(45deg,#ff416c,#ff4b2b);
+}
+
+.role-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 10px 20px rgba(0,0,0,0.3);
+}
+
+.icon{
+    font-size:22px;
+    margin-right:10px;
+}
+
+footer{
+    margin-top:20px;
+    font-size:13px;
+    color:#888;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="main-box">
+
+<div class="title">
+<i class="fa-solid fa-building-columns"></i>
+Exam Seating System
+</div>
+
+<div class="subtitle">
+Select your role to continue
+</div>
+
+<a href="student-login.html" class="role-card student">
+<i class="fa-solid fa-user-graduate icon"></i>
+Student Login
+</a>
+
+<a href="staff-login.html" class="role-card staff">
+<i class="fa-solid fa-chalkboard-user icon"></i>
+Staff Login
+</a>
+
+<a href="admin-login.html" class="role-card admin">
+<i class="fa-solid fa-user-shield icon"></i>
+Management Login
+</a>
+
+<footer>
+© 2025 Exam Seating Arrangement System
+</footer>
+
+</div>
+
+</body>
+</html> 
+
+
+
+
+
+ -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Select Role</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+body{
+height:100vh;
+background:linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),
+url("https://images.unsplash.com/photo-1503676260728-1c00da094a0b");
+background-size:cover;
+background-position:center;
+display:flex;
+justify-content:center;
+align-items:center;
+font-family:'Segoe UI',sans-serif;
+}
+
+.main-box{
+background:rgba(255,255,255,0.9);
+padding:40px;
+border-radius:15px;
+width:420px;
+text-align:center;
+box-shadow:0 15px 35px rgba(0,0,0,0.4);
+}
+
+.role-btn{
+display:block;
+padding:15px;
+margin:15px 0;
+border-radius:10px;
+text-decoration:none;
+font-size:18px;
+color:white;
+transition:0.3s;
+}
+
+.student{
+background:#0d6efd;
+}
+
+.staff{
+background:#198754;
+}
+
+.admin{
+background:#dc3545;
+}
+
+.role-btn:hover{
+transform:translateY(-5px);
+box-shadow:0 10px 20px rgba(0,0,0,0.3);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="main-box">
+
+<h3 class="mb-4">
+<i class="fa-solid fa-building-columns"></i>
+Exam Seating System
+</h3>
+
+<p>Select your role</p>
+
+<a href="student-login.html" class="role-btn student">
+<i class="fa-solid fa-user-graduate"></i>
+Student Login
+</a>
+
+<a href="staff-login.html" class="role-btn staff">
+<i class="fa-solid fa-chalkboard-user"></i>
+Staff Login
+</a>
+
+<a href="admin-login.html" class="role-btn admin">
+<i class="fa-solid fa-user-shield"></i>
+Management Login
+</a>
+
+</div>
+
+</body>
+</html>

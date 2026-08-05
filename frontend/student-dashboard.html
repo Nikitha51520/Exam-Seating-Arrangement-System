@@ -1,0 +1,606 @@
+<!-- 
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Exam Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        /* Header */
+        .header {
+            background: #263544;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            margin: 0;
+        }
+
+        /* Main Content */
+        .dashboard {
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        /* Cards */
+        .card {
+            width: 280px;   /* Reduced size to fit 4 in one row */
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+            text-align: center;
+            padding-bottom: 20px;
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card img {
+            width: 100%;
+            height: 150px;   /* Smaller image */
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+
+        .card p {
+            padding: 10px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .card button {
+            padding: 8px 18px;
+            background: #263544;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .card button:hover {
+            background: #1b2430;
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+
+<div class="header">
+    <h2>Exam Seating Arrangement System</h2>
+    <div>Welcome, Student</div>
+</div>
+
+
+<div class="dashboard">
+
+    
+    <div class="card" onclick="openExam('Mid Exam')">
+        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png">
+        <p>Click here to view your Mid Exam seating and hall details</p>
+        <button>Mid Exam</button>
+    </div>
+
+   
+    <div class="card" onclick="openExam('Assignment Exam')">
+        <img src="https://cdn-icons-png.flaticon.com/512/2985/2985150.png">
+        <p>Click here to view your Assignment seating and subject details</p>
+        <button>Assignment Exam</button>
+    </div>
+
+  
+    <div class="card" onclick="openExam('Semester Exam')">
+        <img src="https://cdn-icons-png.flaticon.com/512/2995/2995620.png">
+        <p>Click here to view your Semester exam hall and room details</p>
+        <button>Semester Exam</button>
+    </div>
+
+   
+    <div class="card" onclick="openExam('Lab Exam')">
+        <img src="https://cdn-icons-png.flaticon.com/512/2883/2883849.png">
+        <p>Click here to view your Lab Exam batch, system number and lab room details</p>
+        <button>Lab Exam</button>
+    </div>
+
+</div>
+
+<script>
+// function openExam(type) {
+//     alert("You selected: " + type + "\n\nNext we will connect this to seating arrangement page.");
+// }
+
+function openExam(type) {
+
+    localStorage.setItem("selectedExam", type);
+
+    window.location.href = "student-seat.html";
+
+}
+</script>
+
+</body>
+</html> -->
+
+
+
+
+
+<!-- 
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Exam Dashboard</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:
+linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)),
+url("https://images.unsplash.com/photo-1509062522246-3755977927d7");
+background-size:cover;
+background-position:center;
+}
+
+/* Header */
+
+.header{
+background:#263544;
+color:white;
+padding:15px 40px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.header h2{
+margin:0;
+}
+
+/* Header Buttons */
+
+.header-buttons{
+display:flex;
+gap:10px;
+}
+
+.header-buttons button{
+padding:8px 16px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+font-size:14px;
+}
+
+.back-btn{
+background:#4caf50;
+color:white;
+}
+
+.logout-btn{
+background:#e53935;
+color:white;
+}
+
+/* Dashboard */
+
+.dashboard{
+padding:40px;
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+gap:25px;
+}
+
+/* Cards */
+
+.card{
+width:260px;
+background:white;
+border-radius:10px;
+box-shadow:0 8px 18px rgba(0,0,0,0.2);
+text-align:center;
+padding-bottom:20px;
+transition:transform 0.25s;
+cursor:pointer;
+}
+
+.card:hover{
+transform:translateY(-8px);
+}
+
+/* Images */
+
+.card img{
+width:100%;
+height:150px;
+border-top-left-radius:10px;
+border-top-right-radius:10px;
+}
+
+/* Text */
+
+.card p{
+padding:10px;
+font-size:14px;
+color:#555;
+}
+
+/* Buttons */
+
+.card button{
+padding:8px 18px;
+background:#263544;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+font-size:14px;
+transition:0.3s;
+}
+
+.card button:hover{
+background:#1b2430;
+}
+
+@media (max-width:768px){
+.card{
+width:90%;
+}
+}
+
+</style>
+</head>
+
+<body>
+
+
+
+<div class="header">
+
+<h2>Exam Seating Arrangement System</h2>
+
+<div class="header-buttons">
+
+<span>Welcome, Student</span>
+
+<button class="back-btn" onclick="goBack()">⬅ Back</button>
+
+<button class="logout-btn" onclick="logout()">Logout</button>
+
+</div>
+
+</div>
+
+
+
+<div class="dashboard">
+
+
+
+<div class="card" onclick="openExam('Mid Exam')">
+<img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png">
+<p>Click here to view your Mid Exam seating and hall details</p>
+<button>Mid Exam</button>
+</div>
+
+
+
+<div class="card" onclick="openExam('Assignment Exam')">
+<img src="https://cdn-icons-png.flaticon.com/512/2985/2985150.png">
+<p>Click here to view your Assignment seating and subject details</p>
+<button>Assignment Exam</button>
+</div>
+
+
+<div class="card" onclick="openExam('Semester Exam')">
+<img src="https://cdn-icons-png.flaticon.com/512/2995/2995620.png">
+<p>Click here to view your Semester exam hall and room details</p>
+<button>Semester Exam</button>
+</div>
+
+
+
+<div class="card" onclick="openExam('Lab Exam')">
+<img src="https://cdn-icons-png.flaticon.com/512/2883/2883849.png">
+<p>Click here to view your Lab Exam batch, system number and lab room details</p>
+<button>Lab Exam</button>
+</div>
+
+</div>
+
+<script>
+
+function openExam(type){
+
+localStorage.setItem("selectedExam",type);
+
+window.location.href="student-seat.html";
+
+}
+
+/* Back button */
+
+function goBack(){
+
+window.location.href="student-login.html";
+
+}
+
+/* Logout */
+
+function logout(){
+
+localStorage.clear();
+
+window.location.href="student-login.html";
+
+}
+
+</script>
+
+</body>
+</html> -->
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Exam Dashboard</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:
+linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)),
+url("https://images.unsplash.com/photo-1509062522246-3755977927d7");
+background-size:cover;
+background-position:center;
+}
+
+/* Header */
+
+.header{
+background:#263544;
+color:white;
+padding:15px 40px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.header h2{
+margin:0;
+}
+
+.header-buttons{
+display:flex;
+gap:10px;
+}
+
+.header-buttons button{
+padding:8px 16px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+font-size:14px;
+}
+
+.back-btn{
+background:#4caf50;
+color:white;
+}
+
+.logout-btn{
+background:#e53935;
+color:white;
+}
+
+/* Dashboard */
+
+.dashboard{
+padding:50px;
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+gap:30px;
+}
+
+/* Cards */
+
+.card{
+width:230px;
+background:white;
+border-radius:12px;
+box-shadow:0 8px 18px rgba(0,0,0,0.2);
+text-align:center;
+padding:30px 20px;
+transition:0.3s;
+cursor:pointer;
+}
+
+.card:hover{
+transform:translateY(-8px);
+}
+
+/* Icons */
+
+.icon{
+font-size:55px;
+margin-bottom:15px;
+}
+
+/* Titles */
+
+.card h3{
+margin:10px 0;
+color:#263544;
+}
+
+.card p{
+font-size:13px;
+color:#666;
+}
+
+.card button{
+margin-top:10px;
+padding:7px 15px;
+background:#263544;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+<h2>Exam Seating Arrangement System</h2>
+
+<div class="header-buttons">
+
+<span>Welcome, Student</span>
+
+<button class="back-btn" onclick="goBack()">⬅ Back</button>
+
+<button class="logout-btn" onclick="logout()">Logout</button>
+
+</div>
+
+</div>
+
+<div class="dashboard">
+
+<!-- Mid Exam -->
+
+<div class="card" onclick="openExam('Mid Exam')">
+
+<div class="icon">📝</div>
+
+<h3>Mid Exams</h3>
+
+<p>View your mid examination hall and seating arrangement</p>
+
+<button>Open</button>
+
+</div>
+
+
+<!-- Assignment -->
+
+<div class="card" onclick="openExam('Assignment Exam')">
+
+<div class="icon">📚</div>
+
+<h3>Assignments</h3>
+
+<p>Check assignment exam seating and subject details</p>
+
+<button>Open</button>
+
+</div>
+
+
+<!-- Semester -->
+
+<div class="card" onclick="openExam('Semester Exam')">
+
+<div class="icon">🎓</div>
+
+<h3>Semester Exams</h3>
+
+<p>View semester exam hall, room and seating details</p>
+
+<button>Open</button>
+
+</div>
+
+
+<!-- Lab -->
+
+<div class="card" onclick="openExam('Lab Exam')">
+
+<div class="icon">🧪</div>
+
+<h3>Lab Exams</h3>
+
+<p>Check lab room, batch and system allocation</p>
+
+<button>Open</button>
+
+</div>
+
+</div>
+
+<script>
+
+function openExam(type){
+
+localStorage.setItem("selectedExam",type);
+
+window.location.href="student-seat.html";
+
+}
+
+function goBack(){
+
+window.location.href="student-login.html";
+
+}
+
+function logout(){
+
+localStorage.clear();
+
+window.location.href="student-login.html";
+
+}
+
+</script>
+
+</body>
+</html>

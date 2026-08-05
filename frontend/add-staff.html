@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Upload Staff</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#E8F7FF;
+margin:0;
+padding:0;
+}
+
+.container{
+width:420px;
+margin:80px auto;
+background:white;
+padding:30px;
+border-radius:12px;
+box-shadow:0 6px 15px rgba(0,0,0,0.2);
+text-align:center;
+}
+
+h2{
+color:#01579B;
+}
+
+input{
+margin-top:20px;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:20px;
+background:#01579B;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#003c6e;
+}
+
+.back{
+margin-top:15px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Upload Staff Excel</h2>
+
+<input type="file" id="file" accept=".xlsx,.xls">
+
+<button onclick="uploadStaff()">Upload</button>
+
+<div class="back">
+<a href="admin-dashboard.html">⬅ Back to Dashboard</a>
+</div>
+
+</div>
+
+<script>
+
+function uploadStaff(){
+
+const fileInput = document.getElementById("file");
+
+if(fileInput.files.length === 0){
+alert("Please select Excel file");
+return;
+}
+
+const formData = new FormData();
+formData.append("file", fileInput.files[0]);
+
+fetch("/admin/upload-staff",{
+method:"POST",
+body:formData
+})
+.then(res=>res.json())
+.then(data=>{
+
+alert(data.message);
+
+if(data.success){
+fileInput.value="";
+}
+
+})
+.catch(err=>{
+console.log(err);
+alert("Server error");
+});
+
+}
+
+</script>
+
+</body>
+</html>

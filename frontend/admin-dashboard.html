@@ -1,0 +1,249 @@
+
+
+ <!DOCTYPE html>
+<html>
+<head>
+
+<title>Admin Dashboard</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+body{
+margin:0;
+font-family:Segoe UI,sans-serif;
+background:#f5f7fb;
+}
+
+
+.sidebar{
+height:100vh;
+width:240px;
+position:fixed;
+left:0;
+top:0;
+background:#1e293b;
+color:white;
+padding-top:20px;
+}
+
+.sidebar h4{
+text-align:center;
+margin-bottom:30px;
+}
+
+.sidebar a{
+display:block;
+color:white;
+padding:12px 20px;
+text-decoration:none;
+font-size:15px;
+transition:0.3s;
+}
+
+.sidebar a:hover{
+background:#334155;
+}
+
+.sidebar i{
+margin-right:10px;
+}
+
+
+
+.topbar{
+margin-left:240px;
+background:white;
+padding:15px 25px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+
+
+.content{
+margin-left:240px;
+padding:30px;
+}
+
+
+
+.stat-card{
+background:white;
+border-radius:10px;
+padding:25px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+text-align:center;
+transition:0.3s;
+}
+
+.stat-card:hover{
+transform:translateY(-5px);
+}
+
+.stat-card i{
+font-size:28px;
+color:#2563eb;
+margin-bottom:10px;
+}
+
+.stat-card h3{
+margin:0;
+font-size:30px;
+color:#1e293b;
+}
+
+.stat-card p{
+margin-top:5px;
+color:#666;
+font-size:14px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+
+<div class="sidebar">
+
+<h4>Admin Panel</h4>
+
+<a href="add-hall.html">
+<i class="fa fa-building"></i> Add Hall
+</a>
+
+<a href="add-lab.html">
+<i class="fa fa-computer"></i> Add Lab
+</a>
+
+<a href="add-staff.html">
+<i class="fa fa-user-plus"></i> Add Staff
+</a>
+
+<a href="add-student.html"> <i class="fa fa-user-graduate"></i> Add Student </a>
+
+
+<a href="generate-seating.html">
+<i class="fa fa-cogs"></i> Generate Seating
+</a>
+
+<a href="view-seating.html">
+<i class="fa fa-eye"></i> View Seating
+</a>
+
+<a href="download-seating.html">
+<i class="fa fa-download"></i> Download Seating
+</a>
+
+<a href="admin-login.html">
+<i class="fa fa-arrow-left"></i> Back
+</a>
+
+</div>
+
+
+
+<div class="topbar">
+
+<h5>Exam Seating Arrangement System</h5>
+
+<div>
+<i class="fa fa-user-shield"></i> Admin
+</div>
+
+</div>
+
+
+
+<div class="content">
+
+<div class="row g-4">
+
+
+<div class="col-md-3">
+<div class="stat-card">
+<i class="fa fa-building"></i>
+<h3 id="totalHalls">0</h3>
+<p>Total Halls</p>
+</div>
+</div>
+
+
+
+<div class="col-md-3">
+<div class="stat-card">
+<i class="fa fa-computer"></i>
+<h3 id="totalLabs">0</h3>
+<p>Total Labs</p>
+</div>
+</div>
+
+
+<div class="col-md-3">
+<div class="stat-card">
+<i class="fa fa-user-graduate"></i>
+<h3 id="totalStudents">0</h3>
+<p>Total Students</p>
+</div>
+</div>
+
+
+<div class="col-md-3">
+<div class="stat-card">
+<i class="fa fa-chalkboard-teacher"></i>
+<h3 id="totalStaff">0</h3>
+<p>Total Staff</p>
+</div>
+</div>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+async function loadDashboardStats(){
+
+try{
+
+const response = await fetch("/admin/dashboard-stats");
+
+const data = await response.json();
+
+document.getElementById("totalHalls").innerText = data.totalHalls;
+document.getElementById("totalLabs").innerText = data.totalLabs;
+document.getElementById("totalStudents").innerText = data.totalStudents;
+document.getElementById("totalStaff").innerText = data.totalStaff;
+
+}
+catch(error){
+
+console.log("Error loading dashboard:",error);
+
+}
+
+}
+
+loadDashboardStats();
+
+</script>
+
+</body>
+</html> 
+
+
+

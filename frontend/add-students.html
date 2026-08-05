@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Students</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #E8F7FF;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 500px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            text-align: center;
+            color: #005C99;
+            margin-bottom: 25px;
+        }
+
+        .branch-box {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f5fbff;
+            border: 1px solid #cce6ff;
+        }
+
+        .branch-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #01579B;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 8px 15px;
+            background: #01579B;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #003c6e;
+        }
+
+        #message {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #01579B;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Upload Students Excel (Branch Wise)</h2>
+
+    <!-- CSE -->
+    <div class="branch-box">
+        <div class="branch-title">CSE</div>
+        <input type="file" id="cseFile" accept=".xlsx,.xls">
+        <button onclick="uploadFile('CSE', 'cseFile')">Upload CSE</button>
+    </div>
+
+    <!-- ECE -->
+    <div class="branch-box">
+        <div class="branch-title">ECE</div>
+        <input type="file" id="eceFile" accept=".xlsx,.xls">
+        <button onclick="uploadFile('ECE', 'eceFile')">Upload ECE</button>
+    </div>
+
+    <!-- CIVIL -->
+    <div class="branch-box">
+        <div class="branch-title">CIVIL</div>
+        <input type="file" id="civilFile" accept=".xlsx,.xls">
+        <button onclick="uploadFile('CIVIL', 'civilFile')">Upload CIVIL</button>
+    </div>
+
+    <!-- MECH -->
+    <div class="branch-box">
+        <div class="branch-title">MECH</div>
+        <input type="file" id="mechFile" accept=".xlsx,.xls">
+        <button onclick="uploadFile('MECH', 'mechFile')">Upload MECH</button>
+    </div>
+
+    <!-- EEE -->
+    <div class="branch-box">
+        <div class="branch-title">EEE</div>
+        <input type="file" id="eeeFile" accept=".xlsx,.xls">
+        <button onclick="uploadFile('EEE', 'eeeFile')">Upload EEE</button>
+    </div>
+
+    <div id="message"></div>
+
+    <a href="admin-dashboard.html" class="back-btn">← Back to Dashboard</a>
+</div>
+
+<script>
+async function uploadFile(branch, fileInputId) {
+
+    const fileInput = document.getElementById(fileInputId);
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert("Please select file for " + branch);
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("branch", branch);
+
+    try {
+        const response = await fetch("http://localhost:3000/upload-students", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            document.getElementById("message").style.color = "green";
+            document.getElementById("message").innerText =
+                branch + " uploaded successfully!";
+        } else {
+            document.getElementById("message").style.color = "red";
+            document.getElementById("message").innerText = result.message;
+        }
+
+    } catch (error) {
+        document.getElementById("message").style.color = "red";
+        document.getElementById("message").innerText = "Upload failed!";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Add Students</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+margin:0;
+font-family:Segoe UI;
+background:#f5f7fb;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+/* Main box */
+.container{
+background:white;
+padding:30px;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+width:400px;
+}
+
+/* Inputs */
+input{
+width:100%;
+padding:10px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+/* Upload Button */
+.upload-btn{
+width:100%;
+padding:10px;
+margin-top:10px;
+background:#2563eb;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+.upload-btn:hover{
+background:#1e40af;
+}
+
+/* Back Button */
+.back-btn{
+width:100%;
+padding:10px;
+margin-top:10px;
+background:#6b7280;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+.back-btn:hover{
+background:#374151;
+}
+
+h4{
+margin-bottom:15px;
+text-align:center;
+}
+
+#msg{
+text-align:center;
+margin-top:10px;
+font-weight:500;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h4>Add Students (Branch Wise)</h4>
+
+<label>CSE Excel</label>
+<input type="file" id="cse" accept=".xlsx,.xls">
+
+<label>ECE Excel</label>
+<input type="file" id="ece" accept=".xlsx,.xls">
+
+<label>EEE Excel</label>
+<input type="file" id="eee" accept=".xlsx,.xls">
+
+<label>CIVIL Excel</label>
+<input type="file" id="civil" accept=".xlsx,.xls">
+
+<label>MECH Excel</label>
+<input type="file" id="mech" accept=".xlsx,.xls">
+
+<button class="upload-btn" onclick="uploadAll()">Upload All</button>
+
+<!-- ✅ BACK BUTTON BELOW -->
+<button class="back-btn" onclick="goBack()">← Back</button>
+
+<div id="msg"></div>
+
+</div>
+
+<script>
+
+function goBack(){
+    window.location.href = "admin-dashboard.html";
+}
+
+async function uploadAll(){
+
+let formData = new FormData();
+
+if(document.getElementById("cse").files[0])
+formData.append("cse", document.getElementById("cse").files[0]);
+
+if(document.getElementById("ece").files[0])
+formData.append("ece", document.getElementById("ece").files[0]);
+
+if(document.getElementById("eee").files[0])
+formData.append("eee", document.getElementById("eee").files[0]);
+
+if(document.getElementById("civil").files[0])
+formData.append("civil", document.getElementById("civil").files[0]);
+
+if(document.getElementById("mech").files[0])
+formData.append("mech", document.getElementById("mech").files[0]);
+
+let msg = document.getElementById("msg");
+
+try{
+
+msg.innerHTML = "Uploading...";
+msg.style.color = "black";
+
+const res = await fetch("/admin/upload-all-branches",{
+method:"POST",
+body:formData
+});
+
+const result = await res.json();
+
+msg.innerHTML = result.message || "Uploaded Successfully";
+msg.style.color = "green";
+
+}catch(err){
+
+msg.innerHTML = "Upload Failed";
+msg.style.color = "red";
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

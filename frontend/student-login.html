@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Login - Exam Seating System</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+
+/* Background */
+background:
+linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),
+url("https://images.unsplash.com/photo-1503676260728-1c00da094a0b");
+
+background-size:cover;
+background-position:center;
+}
+
+/* Container */
+
+.container{
+display:flex;
+width:850px;
+height:480px;
+background:white;
+border-radius:12px;
+overflow:hidden;
+box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+/* Left panel */
+
+.left-panel{
+width:40%;
+background:linear-gradient(135deg,#2b1055,#7597de);
+color:white;
+text-align:center;
+padding:40px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+}
+
+.left-panel h2{
+margin-bottom:20px;
+}
+
+.left-panel p{
+font-size:16px;
+line-height:1.5;
+}
+
+/* Right panel */
+
+.right-panel{
+width:60%;
+padding:40px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+}
+
+/* Inputs */
+
+input, select{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:6px;
+font-size:14px;
+}
+
+/* Button */
+
+button{
+width:100%;
+padding:12px;
+background:#e91e63;
+border:none;
+color:white;
+cursor:pointer;
+border-radius:6px;
+font-size:14px;
+transition:0.2s;
+}
+
+button:hover{
+background:#c2185b;
+transform:translateY(-1px);
+}
+
+/* Back button */
+
+.back-btn{
+width:auto;
+display:block;
+margin:12px auto 0 auto;
+padding:6px 18px;
+font-size:13px;
+background:#888;
+}
+
+.back-btn:hover{
+background:#555;
+}
+
+/* Error box */
+
+.error-box{
+background:#ffdddd;
+color:#b30000;
+padding:12px;
+margin-bottom:10px;
+border:1px solid #b30000;
+border-radius:5px;
+text-align:center;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- LEFT -->
+<div class="left-panel">
+
+<h2>Exam Seating System</h2>
+
+<p>
+Login to view your exam seating details.<br>
+Find your hall, room and seat instantly.
+</p>
+
+</div>
+
+<!-- RIGHT -->
+<div class="right-panel">
+
+<h2>Student Login</h2>
+
+<div id="errorContainer"></div>
+
+<input id="login_rollno" type="text" placeholder="Roll Number">
+
+<select id="login_year">
+<option value="">Select Year</option>
+<option>1st Year</option>
+<option>2nd Year</option>
+<option>3rd Year</option>
+<option>4th Year</option>
+</select>
+
+<input id="login_branch" type="text" placeholder="Branch (CSE, ECE...)">
+
+<button onclick="loginStudent()">Login</button>
+
+<button class="back-btn" onclick="goBack()">⬅ Back</button>
+
+</div>
+
+</div>
+
+<script>
+
+async function loginStudent(){
+
+const rollno = document.getElementById("login_rollno").value.trim();
+const year = document.getElementById("login_year").value;
+const branch = document.getElementById("login_branch").value.trim();
+
+const errorContainer = document.getElementById("errorContainer");
+errorContainer.innerHTML = "";
+
+/* Validation */
+if(!rollno || !year || !branch){
+showError("Please fill all fields");
+return;
+}
+
+try{
+
+const response = await fetch("/login",{
+method:"POST",
+headers:{ "Content-Type":"application/json" },
+body:JSON.stringify({ rollno, year, branch })
+});
+
+const result = await response.json();
+
+// if(result.success){
+
+// /* ✅ Store full data from backend */
+// localStorage.setItem("studentData", JSON.stringify(result.data));
+
+// window.location.href = "student-dashboard.html";
+
+// }
+if(result.success){
+
+    // Store roll number separately
+    localStorage.setItem("rollno", result.data.rollno);
+
+    // Store full student data
+    localStorage.setItem("studentData", JSON.stringify(result.data));
+
+    window.location.href = "student-dashboard.html";
+
+}
+else{
+
+showError(result.message); // ✅ no signup message
+
+}
+
+}catch(err){
+
+showError("Server Error");
+
+}
+
+}
+
+/* Error UI */
+
+function showError(msg){
+
+const box = document.createElement("div");
+box.className = "error-box";
+box.innerText = msg;
+
+document.getElementById("errorContainer").appendChild(box);
+
+setTimeout(()=>{
+box.remove();
+},3000);
+
+}
+
+/* Back */
+
+function goBack(){
+window.location.href="Main.html";
+}
+
+</script>
+
+</body>
+</html>

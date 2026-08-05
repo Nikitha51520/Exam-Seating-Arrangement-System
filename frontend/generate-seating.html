@@ -1,0 +1,548 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+<title>Generate Seating - Exam Seating System</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #E8F7FF;
+    margin: 0;
+}
+
+.container {
+    width: 450px;
+    margin: 40px auto;
+    background: white;
+    padding: 25px 40px;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+
+h1 {
+    text-align: center;
+    color: #01579B;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+}
+
+select, input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #bcd2e6;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 12px;
+    background: #01579B;
+    border-radius: 8px;
+    border: none;
+    color: white;
+    font-size: 16px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background: #003c6e;
+}
+
+.hidden{
+display:none;
+}
+
+.back-link {
+margin-top:15px;
+display:block;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Generate Seating</h1>
+
+<div class="form-group">
+<label>Select Type</label>
+
+<select id="seatingType" onchange="toggleFields()">
+<option value="">-- Select --</option>
+<option value="student">Student Seating</option>
+<option value="staff">Staff Seating</option>
+</select>
+
+</div>
+
+
+<div id="studentFields" class="hidden">
+
+<div class="form-group">
+<label>Select Exam Type</label>
+
+<select id="examType">
+<option value="">-- Select Exam --</option>
+<option>Mid Exam</option>
+<option>Assignment Exam</option>
+<option>Semester Exam</option>
+<option>Lab Exam</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Select Year</label>
+
+<select id="yearSelect">
+<option value="">-- Select Year --</option>
+<option>All</option>
+<option>1st Year</option>
+<option>2nd Year</option>
+<option>3rd Year</option>
+<option>4th Year</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Exam Date</label>
+<input type="date" id="examDate">
+</div>
+
+<div class="form-group">
+<label>Start Time</label>
+<input type="time" id="examStart">
+</div>
+
+<div class="form-group">
+<label>End Time</label>
+<input type="time" id="examEnd">
+</div>
+
+</div>
+
+
+
+<div id="staffFields" class="hidden">
+
+<div class="form-group">
+<label>Select Exam Type</label>
+
+<select id="staffExamType">
+<option value="">-- Select Exam --</option>
+<option>Mid Exam</option>
+<option>Assignment Exam</option>
+<option>Semester Exam</option>
+<option>Lab Exam</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Exam Date</label>
+<input type="date" id="staffDate">
+</div>
+
+<div class="form-group">
+<label>Start Time</label>
+<input type="time" id="staffStart">
+</div>
+
+<div class="form-group">
+<label>End Time</label>
+<input type="time" id="staffEnd">
+</div>
+
+</div>
+
+<button class="submit-btn" onclick="generateSeating()">Generate</button>
+
+<a href="admin-dashboard.html" class="back-link">⬅ Back to Dashboard</a>
+
+</div>
+
+<script>
+function toggleFields(){
+    const type = document.getElementById("seatingType").value;
+    const student = document.getElementById("studentFields");
+    const staff = document.getElementById("staffFields");
+
+    if(type === "student"){
+        student.classList.remove("hidden");
+        staff.classList.add("hidden");
+    }
+    else if(type === "staff"){
+        staff.classList.remove("hidden");
+        student.classList.add("hidden");
+    }
+    else {
+        student.classList.add("hidden");
+        staff.classList.add("hidden");
+    }
+}
+
+function generateSeating(){
+    const type = document.getElementById("seatingType").value;
+
+    if(type === ""){
+        alert("Please select seating type");
+        return;
+    }
+
+    if(type === "student"){
+        const exam = document.getElementById("examType").value;
+        const year = document.getElementById("yearSelect").value;
+        const exam_date = document.getElementById("examDate").value;
+        const exam_start = document.getElementById("examStart").value;
+        const exam_end = document.getElementById("examEnd").value;
+
+        if(!exam || !year || !exam_date || !exam_start || !exam_end){
+            alert("Please fill all student fields");
+            return;
+        }
+
+        fetch("/generate/student", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({exam, year, exam_date, exam_start, exam_end})
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.success){
+                alert("Student seating generated successfully");
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(err => {
+            alert("Server error: " + err);
+        });
+    }
+
+    if(type === "staff"){
+        const exam = document.getElementById("staffExamType").value;
+        const exam_date = document.getElementById("staffDate").value;
+        const exam_start = document.getElementById("staffStart").value;
+        const exam_end = document.getElementById("staffEnd").value;
+
+        if(!exam || !exam_date || !exam_start || !exam_end){
+            alert("Please fill all staff fields");
+            return;
+        }
+
+        fetch("/generate/staff", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({exam, exam_date, exam_start, exam_end})
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.success){
+                alert("Staff invigilation generated successfully");
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(err => {
+            alert("Server error: " + err);
+        });
+    }
+}
+</script>
+
+</body>
+</html> -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Generate Seating - Exam Seating System</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #E8F7FF;
+    margin: 0;
+}
+
+.container {
+    width: 450px;
+    margin: 40px auto;
+    background: white;
+    padding: 25px 40px;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+
+h1 {
+    text-align: center;
+    color: #01579B;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+}
+
+select, input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #bcd2e6;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 12px;
+    background: #01579B;
+    border-radius: 8px;
+    border: none;
+    color: white;
+    font-size: 16px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background: #003c6e;
+}
+
+.hidden{
+display:none;
+}
+
+.back-link {
+margin-top:15px;
+display:block;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Generate Seating</h1>
+
+<div class="form-group">
+<label>Select Type</label>
+
+<select id="seatingType" onchange="toggleFields()">
+<option value="">-- Select --</option>
+<option value="student">Student Seating</option>
+<option value="staff">Staff Seating</option>
+</select>
+
+</div>
+
+<!-- STUDENT -->
+
+<div id="studentFields" class="hidden">
+
+<div class="form-group">
+<label>Select Exam Type</label>
+
+<select id="examType">
+<option value="">-- Select Exam --</option>
+<option>Mid Exam</option>
+<option>Assignment Exam</option>
+<option>Semester Exam</option>
+<option>Lab Exam</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Select Year</label>
+
+<select id="yearSelect">
+<option value="">-- Select Year --</option>
+<option>All</option>
+<option>1st Year</option>
+<option>2nd Year</option>
+<option>3rd Year</option>
+<option>4th Year</option>
+</select>
+</div>
+
+<!-- ✅ NEW BRANCH DROPDOWN -->
+<div class="form-group">
+<label>Select Branch</label>
+
+<select id="branchSelect">
+<option value="">-- Select Branch --</option>
+<option value="All">All</option>
+<option value="CSE">CSE</option>
+<option value="ECE">ECE</option>
+<option value="EEE">EEE</option>
+<option value="CIVIL">CIVIL</option>
+<option value="MECH">MECH</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Exam Date</label>
+<input type="date" id="examDate">
+</div>
+
+<div class="form-group">
+<label>Start Time</label>
+<input type="time" id="examStart">
+</div>
+
+<div class="form-group">
+<label>End Time</label>
+<input type="time" id="examEnd">
+</div>
+
+</div>
+
+<!-- STAFF (UNCHANGED) -->
+
+<div id="staffFields" class="hidden">
+
+<div class="form-group">
+<label>Select Exam Type</label>
+
+<select id="staffExamType">
+<option value="">-- Select Exam --</option>
+<option>Mid Exam</option>
+<option>Assignment Exam</option>
+<option>Semester Exam</option>
+<option>Lab Exam</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Exam Date</label>
+<input type="date" id="staffDate">
+</div>
+
+<div class="form-group">
+<label>Start Time</label>
+<input type="time" id="staffStart">
+</div>
+
+<div class="form-group">
+<label>End Time</label>
+<input type="time" id="staffEnd">
+</div>
+
+</div>
+
+<button class="submit-btn" onclick="generateSeating()">Generate</button>
+
+<a href="admin-dashboard.html" class="back-link">⬅ Back to Dashboard</a>
+
+</div>
+
+<script>
+function toggleFields(){
+    const type = document.getElementById("seatingType").value;
+    const student = document.getElementById("studentFields");
+    const staff = document.getElementById("staffFields");
+
+    if(type === "student"){
+        student.classList.remove("hidden");
+        staff.classList.add("hidden");
+    }
+    else if(type === "staff"){
+        staff.classList.remove("hidden");
+        student.classList.add("hidden");
+    }
+    else {
+        student.classList.add("hidden");
+        staff.classList.add("hidden");
+    }
+}
+
+function generateSeating(){
+    const type = document.getElementById("seatingType").value;
+
+    if(type === ""){
+        alert("Please select seating type");
+        return;
+    }
+
+    if(type === "student"){
+        const exam = document.getElementById("examType").value;
+        const year = document.getElementById("yearSelect").value;
+        const branch = document.getElementById("branchSelect").value;
+        const exam_date = document.getElementById("examDate").value;
+        const exam_start = document.getElementById("examStart").value;
+        const exam_end = document.getElementById("examEnd").value;
+
+        if(!exam || !year || !branch || !exam_date || !exam_start || !exam_end){
+            alert("Please fill all student fields");
+            return;
+        }
+
+        fetch("/generate/student", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({exam, year, branch, exam_date, exam_start, exam_end})
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.success){
+                alert("Student seating generated successfully");
+            } else {
+                alert(data.message);
+            }
+        });
+    }
+
+    if(type === "staff"){
+        const exam = document.getElementById("staffExamType").value;
+        const exam_date = document.getElementById("staffDate").value;
+        const exam_start = document.getElementById("staffStart").value;
+        const exam_end = document.getElementById("staffEnd").value;
+
+        if(!exam || !exam_date || !exam_start || !exam_end){
+            alert("Please fill all staff fields");
+            return;
+        }
+
+        fetch("/generate/staff", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({exam, exam_date, exam_start, exam_end})
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.success){
+                alert("Staff invigilation generated successfully");
+            } else {
+                alert(data.message);
+            }
+        });
+    }
+}
+</script>
+
+</body>
+</html>

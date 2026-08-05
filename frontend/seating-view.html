@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Visual Seating</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#f4f6f9;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+h2{
+    margin-top:20px;
+}
+
+.layout{
+    margin-top:40px;
+    display:grid;
+    gap:30px;
+}
+
+.bench-pair{
+    display:flex;
+    gap:10px;
+}
+
+.seat{
+    width:60px;
+    height:60px;
+    background:#263544;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:8px;
+    position:relative;
+}
+
+.highlight{
+    background:red;
+}
+
+.tooltip{
+    position:absolute;
+    bottom:70px;
+    background:black;
+    color:white;
+    padding:5px;
+    font-size:12px;
+    display:none;
+}
+
+.seat:hover .tooltip{
+    display:block;
+}
+</style>
+</head>
+
+<body>
+
+<h2 id="title"></h2>
+<div id="layout" class="layout"></div>
+
+<script>
+
+const params = new URLSearchParams(window.location.search);
+const rollno = params.get("rollno");
+
+async function loadLayout(){
+
+    try{
+
+        const response = await fetch("http://localhost:3000/get-full-layout?rollno="+rollno);
+        const data = await response.json();
+
+        document.getElementById("title").innerText =
+        data.hall_name + " Room " + data.room_no;
+
+        const layout = document.getElementById("layout");
+        layout.style.gridTemplateColumns = `repeat(${data.ncols}, auto)`;
+
+        let bench = 1;
+
+        for(let r=1;r<=data.nrows;r++){
+
+            for(let c=1;c<=data.ncols;c++){
+
+                const pair = document.createElement("div");
+                pair.className="bench-pair";
+
+                for(let i=0;i<2;i++){
+
+                    const seat=document.createElement("div");
+                    seat.className="seat";
+                    seat.innerText=bench;
+
+                    const student=data.seating.find(s=>s.bench==bench);
+
+                    if(student){
+                        const tooltip=document.createElement("div");
+                        tooltip.className="tooltip";
+                        tooltip.innerText=student.rollno;
+                        seat.appendChild(tooltip);
+
+                        if(student.rollno==rollno){
+                            seat.classList.add("highlight");
+                        }
+                    }
+
+                    pair.appendChild(seat);
+                    bench++;
+                }
+
+                layout.appendChild(pair);
+            }
+        }
+
+    }catch(err){
+        document.body.innerHTML="<h2>Server Not Connected</h2>";
+    }
+}
+
+loadLayout();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,204 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Abstract Seating Plan</title>
+
+<style>
+
+body{
+font-family:Arial,sans-serif;
+background:#e3f2fd;
+}
+
+.container{
+width:380px;
+margin:80px auto;
+background:#fff;
+padding:25px;
+border-radius:12px;
+box-shadow:0 6px 18px rgba(0,0,0,0.2);
+}
+
+h2{
+text-align:center;
+color:#0d47a1;
+margin-bottom:20px;
+}
+
+label{
+font-weight:bold;
+display:block;
+margin-top:15px;
+}
+
+select,input{
+width:100%;
+padding:9px;
+margin-top:6px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+.btn-group{
+display:flex;
+gap:10px;
+margin-top:25px;
+}
+
+button{
+flex:1;
+padding:12px;
+font-size:14px;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+.excel{background:#1b5e20;}
+.pdf{background:#b71c1c;}
+
+button:hover{
+opacity:0.9;
+}
+
+#msg{
+text-align:center;
+margin-top:12px;
+font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>📋 Abstract Seating Plan</h2>
+
+<label>Exam Type</label>
+<select id="exam">
+<option value="">-- Select Exam --</option>
+<option>Mid Exam</option>
+<option>Semester Exam</option>
+<option>Lab Exam</option>
+<option>Assignment Exam</option>
+</select>
+
+<label>Exam Date</label>
+<input type="date" id="exam_date">
+
+<label>Exam Time From</label>
+<input type="time" id="exam_start">
+
+<label>Exam Time To</label>
+<input type="time" id="exam_end">
+
+<label>Year</label>
+<select id="year">
+<option value="All">All</option>
+<option>1st Year</option>
+<option>2nd Year</option>
+<option>3rd Year</option>
+<option>4th Year</option>
+</select>
+
+<label>Branch</label>
+<select id="branch">
+<option value="All">All</option>
+<option>CSE</option>
+<option>ECE</option>
+<option>EEE</option>
+<option>MECH</option>
+<option>CIVIL</option>
+</select>
+
+<div class="btn-group">
+<button class="excel" onclick="downloadFile('excel')">⬇ Excel</button>
+<button class="pdf" onclick="downloadFile('pdf')">⬇ PDF</button>
+</div>
+
+<div id="msg"></div>
+
+</div>
+
+<script>
+
+async function downloadFile(format){
+
+const exam=document.getElementById("exam").value;
+const year=document.getElementById("year").value;
+const branch=document.getElementById("branch").value;
+
+const exam_date=document.getElementById("exam_date").value;
+const exam_start=document.getElementById("exam_start").value;
+const exam_end=document.getElementById("exam_end").value;
+
+const msg=document.getElementById("msg");
+
+if(!exam){
+msg.style.color="red";
+msg.innerText="⚠ Please select exam type";
+return;
+}
+
+if(!exam_date || !exam_start || !exam_end){
+msg.style.color="red";
+msg.innerText="⚠ Please select exam date and time";
+return;
+}
+
+msg.style.color="green";
+msg.innerText="⏳ Downloading...";
+
+const url=`http://localhost:3000/download/abstract?exam=${encodeURIComponent(exam)}&year=${encodeURIComponent(year)}&branch=${encodeURIComponent(branch)}&exam_date=${encodeURIComponent(exam_date)}&exam_start=${encodeURIComponent(exam_start)}&exam_end=${encodeURIComponent(exam_end)}&format=${encodeURIComponent(format)}`;
+
+try{
+
+const response=await fetch(url);
+
+if(!response.ok) throw new Error(await response.text());
+
+const blob=await response.blob();
+
+const a=document.createElement("a");
+
+const filename=format==="excel"?"Abstract_Seating.xlsx":"Abstract_Seating.pdf";
+
+a.href=URL.createObjectURL(blob);
+
+a.download=filename;
+
+document.body.appendChild(a);
+
+a.click();
+
+a.remove();
+
+msg.innerText="✅ Download started!";
+
+}
+
+catch(err){
+
+console.error(err);
+
+msg.style.color="red";
+
+msg.innerText="❌ Failed to download";
+
+}
+
+setTimeout(()=>{msg.innerText=""},4000);
+
+}
+
+</script>
+
+</body>
+</html>

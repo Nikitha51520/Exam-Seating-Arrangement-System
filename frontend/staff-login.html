@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Staff Invigilation</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:
+    linear-gradient(rgba(0,0,0,0.55),rgba(0,0,0,0.55)),
+    url("https://images.unsplash.com/photo-1523240795612-9a054b0db644");
+    background-size:cover;
+    background-position:center;
+}
+
+.box{
+    background:white;
+    width:400px;
+    padding:35px;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.35);
+    text-align:center;
+}
+
+h2{
+    margin-bottom:20px;
+    color:#263544;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    margin-top:12px;
+    border-radius:6px;
+    border:1px solid #ccc;
+    font-size:14px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:18px;
+    background:#263544;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:14px;
+    transition:0.2s;
+}
+
+button:hover{
+    background:#1b2430;
+    transform:translateY(-1px);
+}
+
+.back-btn{
+    width:auto;
+    padding:6px 18px;
+    margin:12px auto 0 auto;
+    display:block;
+    background:#777;
+    font-size:13px;
+}
+
+.back-btn:hover{
+    background:#555;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>Check Staff Invigilation</h2>
+
+<input type="text" id="staff_id" oninput="this.value=this.value.toUpperCase()" placeholder="Enter Staff ID (Example: STF1)">
+<input type="date" id="exam_date">
+
+<button onclick="getInvigilation()">See Invigilation Details</button>
+
+<button class="back-btn" onclick="window.location.href='Main.html'">
+⬅ Back
+</button>
+<div id="result" style="display:none;margin-top:20px;text-align:left;">
+<hr>
+
+<p><b>Staff Name :</b> <span id="sname"></span></p>
+<p><b>Staff ID :</b> <span id="sid"></span></p>
+<p><b>Exam :</b> <span id="exam"></span></p>
+<p><b>Date :</b> <span id="date"></span></p>
+<p><b>Hall :</b> <span id="hall"></span></p>
+<p><b>Room :</b> <span id="room"></span></p>
+<p><b>Time :</b> <span id="time"></span></p>
+<p><b>Total Students :</b> <span id="students"></span></p>
+
+</div>
+
+</div>
+
+<script>
+async function getInvigilation(){
+
+    const staff_id = document.getElementById("staff_id").value.trim().toUpperCase();
+    const exam_date = document.getElementById("exam_date").value;
+
+
+    if(!staff_id || !exam_date){
+        alert("Please enter Staff ID and Exam Date");
+        return;
+    }
+
+
+    try{
+
+        const response = await fetch(
+        `/staff/invigilation?staff_id=${staff_id}&exam_date=${exam_date}`
+        );
+
+
+        const data = await response.json();
+
+
+        if(data.success === false){
+            alert(data.message);
+            return;
+        }
+
+
+        document.getElementById("result").style.display="block";
+
+
+        document.getElementById("sname").innerText=data.staff_name;
+
+        document.getElementById("sid").innerText=data.staff_id;
+
+        document.getElementById("exam").innerText=data.exam;
+
+        document.getElementById("date").innerText=data.exam_date;
+
+        document.getElementById("hall").innerText=data.hall_name;
+
+        document.getElementById("room").innerText=data.room_no;
+
+        document.getElementById("time").innerText=
+        data.exam_start+" - "+data.exam_end;
+
+        document.getElementById("students").innerText=
+        data.total_students;
+
+
+    }
+    catch(err){
+
+        console.log(err);
+        alert(err.message);
+
+    }
+
+}
+</script>
+
+</body>
+</html> 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

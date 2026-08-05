@@ -1,0 +1,309 @@
+<!-- 
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Management Login - Exam Seating System</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(135deg, #1d2671, #c33764);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px 50px;
+            border-radius: 12px;
+            box-shadow: 0px 15px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            width: 400px;
+        }
+
+        .main-title {
+            color: white;
+            font-size: 32px;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #007bff, #00c6ff);
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0px 8px 15px rgba(0,0,0,0.2);
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-title">Management Login</div>
+
+    <div class="login-container">
+        <form onsubmit="validateLogin(event)">
+            <div class="form-group">
+                <label>Management ID</label>
+                <input id="mgmt-id" type="text" placeholder="Enter Management ID" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input id="mgmt-pass" type="password" placeholder="Enter Password" required>
+            </div>
+
+            <button class="login-btn" type="button" onclick="validateLogin(event)">Login</button>
+
+        </form>
+
+        <footer>&copy; 2025 Exam Seating System</footer>
+    </div>
+
+    <script>
+        function validateLogin(event) {
+            event.preventDefault();
+
+            const userId = document.getElementById('mgmt-id').value;
+            const password = document.getElementById('mgmt-pass').value;
+
+            const validId = "admin";
+            const validPass = "123";
+
+            // If correct → redirect (NO POPUP)
+            if (userId === validId && password === validPass) {
+                window.location.href = "admin-dashboard.html";
+                return;
+            }
+
+            // If wrong → show popup
+            alert("Invalid ID or Password");
+        }
+    </script>
+
+</body>
+</html> -->
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Management Login - Exam Seating System</title>
+
+<style>
+
+body{
+font-family:Arial, Helvetica, sans-serif;
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+
+/* Better background */
+
+background:linear-gradient(rgba(0,0,0,0.55),rgba(0,0,0,0.55)),
+url("https://images.unsplash.com/photo-1523240795612-9a054b0db644");
+
+background-size:cover;
+background-position:center;
+}
+
+/* Title */
+
+.main-title{
+color:white;
+font-size:32px;
+margin-bottom:30px;
+letter-spacing:1px;
+text-align:center;
+}
+
+/* Login card */
+
+.login-container{
+background:white;
+padding:40px 50px;
+border-radius:12px;
+box-shadow:0 12px 30px rgba(0,0,0,0.35);
+text-align:center;
+width:400px;
+}
+
+/* Form */
+
+.form-group{
+margin-bottom:20px;
+text-align:left;
+}
+
+.form-group label{
+display:block;
+margin-bottom:5px;
+font-size:14px;
+color:#333;
+}
+
+.form-group input{
+width:100%;
+padding:11px;
+border:1px solid #ccc;
+border-radius:6px;
+font-size:14px;
+}
+
+/* Login button */
+
+.login-btn{
+width:100%;
+padding:12px;
+background:#263544;
+border:none;
+color:white;
+font-size:16px;
+border-radius:8px;
+cursor:pointer;
+transition:0.2s;
+}
+
+.login-btn:hover{
+background:#1b2430;
+transform:translateY(-2px);
+}
+
+/* Small back button */
+
+.back-btn{
+width:auto;
+padding:6px 18px;
+margin:12px auto 0 auto;
+display:block;
+background:#777;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-size:13px;
+}
+
+.back-btn:hover{
+background:#555;
+}
+
+/* Footer */
+
+footer{
+margin-top:20px;
+font-size:13px;
+color:#777;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="main-title">Management Login</div>
+
+<div class="login-container">
+
+<form onsubmit="validateLogin(event)">
+
+<div class="form-group">
+<label>Management ID</label>
+<input id="mgmt-id" type="text" placeholder="Enter Management ID" required>
+</div>
+
+<div class="form-group">
+<label>Password</label>
+<input id="mgmt-pass" type="password" placeholder="Enter Password" required>
+</div>
+
+<button class="login-btn" type="button" onclick="validateLogin(event)">Login</button>
+
+<button class="back-btn" type="button" onclick="goBack()">⬅ Back</button>
+
+</form>
+
+<footer>© 2025 Exam Seating System</footer>
+
+</div>
+
+<script>
+
+function validateLogin(event){
+
+event.preventDefault();
+
+const userId=document.getElementById('mgmt-id').value;
+const password=document.getElementById('mgmt-pass').value;
+
+const validId="admin";
+const validPass="123";
+
+/* correct login */
+
+if(userId===validId && password===validPass){
+window.location.href="admin-dashboard.html";
+return;
+}
+
+/* wrong login */
+
+alert("Invalid ID or Password");
+
+}
+
+/* back button */
+
+function goBack(){
+window.location.href="Main.html";
+}
+
+</script>
+
+</body>
+</html>

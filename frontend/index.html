@@ -1,0 +1,295 @@
+<!-- 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Hall Seat Allotment System</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; }
+
+        /* Header Navbar */
+        header {
+            background-color: #003366;
+            padding: 15px 50px;
+            color: white;
+            display: flex;
+            justify-content: center; /* Center horizontally */
+            align-items: center;     /* Center vertically */
+            text-align: center;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 80vh;
+            background: url('https://www.mymathews.com/media/institute_banner/Narayana_Engineering_College_BANNER.JPG') 
+            no-repeat center center/cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+        }
+        .hero::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        .hero h1 {
+            font-size: 45px;
+            margin-bottom: 10px;
+        }
+        .hero p {
+            font-size: 20px;
+            margin-bottom: 25px;
+        }
+        .hero .btn {
+            background: #007bff;
+            padding: 12px 30px;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 18px;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #003366;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Exam Seating Arrangement System</h1>
+</header>
+
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Efficient Exam Hall Seat Allocation</h1>
+        <p>Automated, Accurate, and Error-Free Seating and Invigilation Assignment</p>
+        <a href="Main.html" class="btn">Get Started</a>
+    </div>
+</section>
+
+<footer>
+    <p>© 2025 Narayana Engineering College | Exam Hall Seat Allotment System</p>
+</footer>
+
+</body>
+</html> -->
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Exam Seating Arrangement System</title>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+body{
+margin:0;
+font-family:'Segoe UI', sans-serif;
+}
+
+/* Navbar */
+
+.navbar{
+background:#002147;
+}
+
+.navbar-brand{
+font-weight:bold;
+font-size:22px;
+}
+
+/* Hero Section */
+
+.hero{
+height:90vh;
+background:linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),
+url("https://images.unsplash.com/photo-1523240795612-9a054b0db644");
+background-size:cover;
+background-position:center;
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:center;
+color:white;
+}
+
+.hero h1{
+font-size:50px;
+font-weight:bold;
+}
+
+.hero p{
+font-size:20px;
+margin:20px 0;
+}
+
+.hero-btn{
+background:#0d6efd;
+padding:14px 35px;
+font-size:18px;
+border-radius:30px;
+text-decoration:none;
+color:white;
+transition:0.3s;
+}
+
+.hero-btn:hover{
+background:#084298;
+transform:scale(1.05);
+}
+
+/* Features */
+
+.features{
+padding:60px 0;
+background:#f8f9fa;
+}
+
+.feature-card{
+border:none;
+border-radius:12px;
+box-shadow:0 8px 20px rgba(0,0,0,0.1);
+padding:25px;
+text-align:center;
+transition:0.3s;
+}
+
+.feature-card:hover{
+transform:translateY(-8px);
+}
+
+.feature-icon{
+font-size:35px;
+color:#0d6efd;
+margin-bottom:15px;
+}
+
+/* Footer */
+
+footer{
+background:#002147;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+
+<nav class="navbar navbar-dark">
+<div class="container">
+<a class="navbar-brand">
+<i class="fa-solid fa-building-columns"></i>
+Exam Seating Arrangement System
+</a>
+</div>
+</nav>
+
+<!-- Hero Section -->
+
+<section class="hero">
+
+<div>
+<h1>Smart Exam Hall Seat Allocation</h1>
+
+<p>
+Automated system for accurate and error-free seating arrangement
+</p>
+
+<a href="Main.html" class="hero-btn">
+Get Started
+</a>
+
+</div>
+
+</section>
+
+<!-- Features -->
+
+<section class="features">
+
+<div class="container">
+
+<div class="row text-center mb-5">
+<h2>System Features</h2>
+</div>
+
+<div class="row">
+
+<div class="col-md-4">
+<div class="feature-card">
+<div class="feature-icon">
+<i class="fa-solid fa-user-graduate"></i>
+</div>
+<h5>Student Seat Allocation</h5>
+<p>Automatically assign exam hall seats to students.</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="feature-card">
+<div class="feature-icon">
+<i class="fa-solid fa-building"></i>
+</div>
+<h5>Hall Management</h5>
+<p>Manage multiple exam halls efficiently.</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="feature-card">
+<div class="feature-icon">
+<i class="fa-solid fa-user-tie"></i>
+</div>
+<h5>Invigilator Assignment</h5>
+<p>Assign staff to halls automatically.</p>
+</div>
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- Footer -->
+
+<footer>
+© 2025 Narayana Engineering College | Exam Seating Arrangement System
+</footer>
+
+</body>
+</html>

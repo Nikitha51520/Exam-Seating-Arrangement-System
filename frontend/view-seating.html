@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>View Seating - Exam Seating System</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #E8F7FF;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 900px;
+        margin: 20px auto;
+        background: white;
+        padding: 20px 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        border: 1px solid #d9e6f2;
+    }
+
+    h1 {
+        text-align: center;
+        color: #01579B;
+        margin-bottom: 20px;
+        font-size: 26px;
+    }
+
+    .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-group {
+        flex: 1;
+    }
+
+    .form-group label {
+        font-size: 14px;
+        color: #013A63;
+        margin-bottom: 4px;
+        display: block;
+    }
+
+    select, input {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #bcd2e6;
+        font-size: 14px;
+    }
+
+    .submit-btn {
+        width: 200px;
+        padding: 12px;
+        background: #01579B;
+        border-radius: 8px;
+        border: none;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+
+    .submit-btn:hover {
+        background: #003c6e;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    table {
+        width: 95%;
+        margin: 30px auto;
+        border-collapse: collapse;
+        background: white;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    }
+
+    th, td {
+        border: 1px solid #cdd9e5;
+        padding: 10px;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    th {
+        background: #01579B;
+        color: white;
+    }
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>View Seating</h1>
+
+    <div class="row">
+
+        <div class="form-group">
+            <label>Block</label>
+            <input type="text" id="blockName" placeholder="Block A" oninput="handleCheck()">
+        </div>
+
+        <div class="form-group">
+            <label>Type</label>
+            <select id="typeSelect" onchange="handleTypeChange()">
+                <option value="">-- Select --</option>
+                <option value="student">Student Seating</option>
+                <option value="staff">Staff Seating</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Exam</label>
+            <select id="examType" onchange="handleCheck()">
+                <option value="">-- Select --</option>
+                <option>Mid Exam</option>
+                <option>Assignment Exam</option>
+                <option>Semester Exam</option>
+                <option>Lab Exam</option>
+            </select>
+        </div>
+
+        <div class="form-group hidden" id="yearBox">
+            <label>Year</label>
+            <select id="yearSelect" onchange="handleCheck()">
+                <option value="">-- Select --</option>
+                <option>All</option>
+                <option>1st Year</option>
+                <option>2nd Year</option>
+                <option>3rd Year</option>
+                <option>4th Year</option>
+            </select>
+        </div>
+
+        <div class="form-group hidden" id="branchBox">
+            <label>Branch</label>
+            <select id="branchSelect" onchange="handleCheck()">
+                <option value="">-- Select --</option>
+                <option>All</option>
+                <option>CSE</option>
+                <option>ECE</option>
+                <option>EEE</option>
+                <option>CIVIL</option>
+                <option>MECH</option>
+            </select>
+        </div>
+
+        <div class="form-group hidden" id="dateBox">
+            <label>Date</label>
+            <input type="date" id="examDate" onchange="handleCheck()">
+        </div>
+
+        <div class="form-group hidden" id="timeBox">
+            <label>Start Time</label>
+            <input type="time" id="examTime" onchange="handleCheck()">
+        </div>
+
+    </div>
+
+    <center>
+        <button class="submit-btn hidden" id="viewBtn" onclick="viewSeating()">View Seating</button>
+    </center>
+
+</div>
+
+<div id="outputArea"></div>
+
+<script>
+
+let currentPage = 1;
+
+/* ===== TYPE CHANGE ===== */
+function handleTypeChange() {
+    const type = typeSelect.value;
+
+    yearBox.classList.add("hidden");
+    branchBox.classList.add("hidden");
+    dateBox.classList.add("hidden");
+    timeBox.classList.add("hidden");
+
+    if (type === "student") {
+        yearBox.classList.remove("hidden");
+        branchBox.classList.remove("hidden");
+        dateBox.classList.remove("hidden");
+        timeBox.classList.remove("hidden");
+    }
+
+    if (type === "staff") {
+        dateBox.classList.remove("hidden");
+        timeBox.classList.remove("hidden");
+    }
+
+    viewBtn.classList.add("hidden");
+    handleCheck();
+}
+
+/* ===== CHECK BUTTON ===== */
+function handleCheck() {
+    const type = typeSelect.value;
+    const exam = examType.value;
+    const year = yearSelect.value;
+    const branch = branchSelect.value;
+    const date = examDate.value;
+    const time = examTime.value;
+    const block = blockName.value;
+
+    if (type === "student" && exam && year && branch && date && time && block) {
+        viewBtn.classList.remove("hidden");
+    }
+    else if (type === "staff" && exam && date && time && block) {
+        viewBtn.classList.remove("hidden");
+    }
+    else {
+        viewBtn.classList.add("hidden");
+    }
+}
+
+/* ===== VIEW SEATING (PAGINATION) ===== */
+
+function viewSeating(page = 1) {
+
+    currentPage = page;
+
+    fetch("/view/seating", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+            block: blockName.value,
+            type: typeSelect.value,
+            exam: examType.value,
+            year: yearSelect.value,
+            branch: branchSelect.value,
+            exam_date: examDate.value,
+            exam_start: examTime.value,
+            page: page,
+            limit: 10
+        })
+    })
+    .then(res => res.json())
+    .then(res => {
+
+        const data = res.data;
+
+        if (!data || data.length === 0) {
+            outputArea.innerHTML =
+            "<h3 style='text-align:center;color:red'>No Data Found</h3>";
+            return;
+        }
+
+        let output = `<table>`;
+
+        if (typeSelect.value === "student") {
+
+            output += `
+            <tr>
+            <th>Firstname</th>
+            <th>Lastname</th>
+            <th>Roll No</th>
+            <th>Branch</th>
+            <th>Room</th>
+            <th>Bench</th>
+            <th>Time</th>
+            </tr>`;
+
+            data.forEach(s => {
+                output += `
+                <tr>
+                <td>${s.firstname}</td>
+                <td>${s.lastname}</td>
+                <td>${s.rollno}</td>
+                <td>${s.branch}</td>
+                <td>${s.room_no}</td>
+                <td>${s.bench}</td>
+                <td>${s.exam_start} - ${s.exam_end}</td>
+                </tr>`;
+            });
+
+        } else {
+
+            output += `
+            <tr>
+            <th>Staff ID</th>
+            <th>Name</th>
+            <th>Hall</th>
+            <th>Room</th>
+            <th>Exam</th>
+            <th>Time</th>
+            </tr>`;
+
+            data.forEach(s => {
+                output += `
+                <tr>
+                <td>${s.staff_id}</td>
+                <td>${s.staff_name}</td>
+                <td>${s.hall_name}</td>
+                <td>${s.room_no}</td>
+                <td>${s.exam}</td>
+                <td>${s.exam_start} - ${s.exam_end}</td>
+                </tr>`;
+            });
+        }
+
+        output += `</table>`;
+
+        /* ===== PAGINATION BUTTONS ===== */
+
+        output += `
+        <div style="text-align:center;margin-top:10px;">
+            <button onclick="viewSeating(${currentPage - 1})"
+                ${currentPage === 1 ? "disabled" : ""}>
+                Prev
+            </button>
+
+            <span style="margin:0 10px;">
+                Page ${res.page} / ${res.totalPages}
+            </span>
+
+            <button onclick="viewSeating(${currentPage + 1})"
+                ${currentPage === res.totalPages ? "disabled" : ""}>
+                Next
+            </button>
+        </div>
+        `;
+
+        outputArea.innerHTML = output;
+    });
+}
+
+</script>
+
+</body>
+</html>
