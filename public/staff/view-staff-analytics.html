@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Staff Analytics - View Only</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body { background-color: #f4f9ff; }
+    .card { border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+    .profile-card h3 { color: #007bff; }
+    .badge-status { padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; }
+    .badge-active { background: #28a745; color: white; }
+    .badge-relieved { background: #dc3545; color: white; }
+    table tbody tr:hover { background-color: rgba(0, 123, 255, 0.04); }
+    .chart-container { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); margin-bottom: 18px; }
+    .kpi-card { cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .kpi-card:hover { transform: translateY(-4px); box-shadow: 0 8px 22px rgba(0,0,0,0.12); }
+    .small-muted { color: #6c757d; font-size: 0.9rem; }
+    .btn-light-blue {
+      background: linear-gradient(45deg, #007bff, #00c6ff);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 20px;
+      font-weight: 500;
+      transition: background 0.3s, transform 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-light-blue:hover {
+      background: linear-gradient(45deg, #0056b3, #0096d6);
+      transform: translateY(-2px);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(45deg, #007bff, #00c6ff);">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/managers/dashboard.html">Staff Dashboard</a>
+  </div>
+</nav>
+
+<div class="container mt-4" id="analytics-content">
+
+  <!-- Profile Section -->
+  <div id="staff-details" class="profile-card card p-4 mb-4"></div>
+
+  <!-- KPI Cards -->
+  <div class="row g-4 mb-4" id="kpi-row">
+    <div class="col-md-4">
+      <div class="card text-center p-4 kpi-card">
+        <h6 class="text-muted">Total Salary Paid</h6>
+        <h3 class="fw-bold text-primary" id="totalSalary">0</h3>
+        <div class="small-muted">Sum of net salary</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-center p-4 kpi-card">
+        <h6 class="text-muted">Total Deductions</h6>
+        <h3 class="fw-bold text-danger" id="totalDeductions">0</h3>
+        <div class="small-muted">Sum of deductions</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-center p-4 kpi-card">
+        <h6 class="text-muted">Highest Month’s Salary</h6>
+        <h3 class="fw-bold text-success" id="highestSalary">0</h3>
+        <div class="small-muted">Max net salary</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Salary History Table -->
+  <div class="card p-4 mb-4" id="salaryTable">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Salary History</h4>
+      <div class="small-muted">Data sourced from <strong>salary</strong> table</div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover" id="salary-table">
+        <thead class="table-primary">
+          <tr>
+            <th>Month</th>
+            <th>Basic Pay</th>
+            <th>HRA</th>
+            <th>DA</th>
+            <th>Deductions</th>
+            <th>Gross Salary</th>
+            <th>Net Salary</th>
+            <th>Paid Date</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="no-salary-msg" class="text-muted mt-2"></div>
+  </div>
+
+  <!-- Leave History -->
+  <div class="card p-4 mb-4" id="leaveHistory">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Leave History</h4>
+      <div class="small-muted">Records from <strong>leave_requests</strong></div>
+    </div>
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <input type="month" id="leave-filter-month-year" class="form-control">
+      </div>
+      <div class="col-md-6">
+        <button id="apply-leave-filter" class="btn btn-primary w-100">Apply Filter</button>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover">
+        <thead class="table-warning">
+          <tr>
+            <th>From Date</th>
+            <th>To Date</th>
+            <th>Type</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="leave-body"></tbody>
+      </table>
+    </div>
+    <div id="no-leave-msg" class="text-muted mt-2"></div>
+  </div>
+
+  <!-- Attendance Summary -->
+  <div class="card p-4 mb-4" id="attendanceSummary">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Attendance Summary</h4>
+      <div class="small-muted">If available in DB</div>
+    </div>
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <input type="month" id="attendance-filter-month-year" class="form-control">
+      </div>
+      <div class="col-md-6">
+        <button id="apply-attendance-filter" class="btn btn-primary w-100">Apply Filter</button>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover text-center">
+        <thead class="table-warning">
+          <tr>
+            <th>Total Working Days</th>
+            <th>Days Worked</th>
+            <th>Paid Leaves</th>
+            <th>Unpaid Leaves</th>
+          </tr>
+        </thead>
+        <tbody id="attendance-body">
+          <tr>
+            <td colspan="4" class="text-muted">Select month and year to see summary</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="no-attendance-msg" class="text-muted mt-2"></div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row">
+    <div class="col-md-8">
+      <div class="chart-container">
+        <h5 class="mb-3">Net Salary Trend</h5>
+        <canvas id="salaryTrend" height="160"></canvas>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="chart-container">
+        <h5 class="mb-3">Salary vs Deductions</h5>
+        <canvas id="deductionChart" height="160"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-end mt-3 mb-5">
+    <a class="btn btn-light-blue" id="backBtn" href="#">Back</a>
+  </div>
+
+</div>
+
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+const staffId = urlParams.get('staff_id') || urlParams.get('id');
+
+if (!staffId) alert('No staff id provided. Use ?staff_id=<staffId> in the URL.');
+
+const safeNum = v => (v === null || v === undefined || isNaN(Number(v))) ? 0 : Number(v);
+
+let salaryTrendChart = null;
+let deductionChart = null;
+let _lastAnalytics = null;
+
+async function fetchAnalytics() {
+  try {
+    const res = await fetch(`/managers/staff-analytics/${encodeURIComponent(staffId)}`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.error ? null : data;
+  } catch (err) {
+    console.error('Failed to fetch analytics', err);
+    return null;
+  }
+}
+
+function normalizeAnalytics(raw) {
+  if (!raw || typeof raw !== 'object') return { staff: {}, salaryHistory: [] };
+  const staff = raw.staff || raw.profile || {};
+  const salaryArr = Array.isArray(raw.salaryHistory || raw.salary) ? (raw.salaryHistory || raw.salary) : [];
+  const salaryHistory = salaryArr.map(r => ({
+    month: r.month ?? r.salary_month ?? r.date ?? r.salary_date ?? '',
+    basicPay: safeNum(r.basicPay ?? r.basic_pay),
+    hra: safeNum(r.hra),
+    da: safeNum(r.da),
+    deductions: safeNum(r.deductions),
+    grossSalary: safeNum(r.grossSalary ?? r.gross_salary ?? (safeNum(r.basicPay ?? r.basic_pay)+safeNum(r.hra)+safeNum(r.da))),
+    net_salary: safeNum(r.net_salary ?? (safeNum(r.grossSalary ?? r.gross_salary) - safeNum(r.deductions))),
+    paid_date: r.paid_date ?? r.salary_date ?? r.paidDate ?? ''
+  }));
+  return { staff, salaryHistory };
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (!staffId) return;
+
+  const leaveBody = document.getElementById("leave-body");
+  const noLeaveMsg = document.getElementById("no-leave-msg");
+  const attendanceBody = document.getElementById("attendance-body");
+  const noAttendanceMsg = document.getElementById("no-attendance-msg");
+
+  async function fetchLeaveHistory(month = "", year = "") {
+    try {
+      let url = `/managers/staff-leave-history/${staffId}`;
+      if (month && year) url += `?month=${month}&year=${year}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      leaveBody.innerHTML = "";
+      noLeaveMsg.textContent = "";
+      if (!data || data.length === 0) { noLeaveMsg.textContent = "No leave records found."; return; }
+      data.forEach(row => {
+        leaveBody.innerHTML += `<tr>
+          <td>${row.fromDate}</td>
+          <td>${row.toDate}</td>
+          <td>${row.leaveType}</td>
+          <td>${row.status}</td>
+        </tr>`;
+      });
+    } catch (err) { console.error(err); }
+  }
+
+  async function fetchAttendance(month = "", year = "") {
+    try {
+      let url = `/managers/staff-attendance-summary/${encodeURIComponent(staffId)}`;
+      if (month && year) url += `?month=${month}&year=${year}`;
+      const res = await fetch(url);
+      const summary = await res.json();
+      attendanceBody.innerHTML = "";
+      noAttendanceMsg.textContent = "";
+      if (!summary || Object.keys(summary).length === 0) {
+        attendanceBody.innerHTML = `<tr><td colspan="4" class="text-muted">No attendance data available for selected month.</td></tr>`;
+        return;
+      }
+      attendanceBody.innerHTML = `<tr>
+        <td>${summary.totalDays || 0}</td>
+        <td>${summary.workedDays || 0}</td>
+        <td>${summary.paidLeaves || 0}</td>
+        <td>${summary.unpaidLeaves || 0}</td>
+      </tr>`;
+    } catch (err) { console.error(err); }
+  }
+
+  fetchLeaveHistory();
+  fetchAttendance();
+
+  document.getElementById("apply-leave-filter").addEventListener("click", () => {
+    const val = document.getElementById("leave-filter-month-year").value;
+    if (val) { let [year, month] = val.split("-").map(Number); fetchLeaveHistory(month, year); }
+    else fetchLeaveHistory();
+  });
+
+  document.getElementById("apply-attendance-filter").addEventListener("click", () => {
+    const val = document.getElementById("attendance-filter-month-year").value;
+    if (val) { let [year, month] = val.split("-").map(Number); fetchAttendance(month, year); }
+    else fetchAttendance();
+  });
+
+  (async function initAnalytics() {
+    const rawAnalytics = await fetchAnalytics();
+    const analytics = normalizeAnalytics(rawAnalytics || {});
+    _lastAnalytics = analytics;
+    const staff = analytics.staff || {};
+    document.getElementById('staff-details').innerHTML = `
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h3>${staff.name || 'N/A'}</h3>
+          <div class="small-muted mb-1">ID: <strong>${staff.staffId || staff.id || staffId}</strong></div>
+          <p class="mb-0">Department: ${staff.department || 'N/A'}</p>
+          <p class="mb-0">Designation: ${staff.designation || 'N/A'}</p>
+          <div class="small-muted mt-2">Email: ${staff.email || '—'} &nbsp; • &nbsp; Phone: ${staff.phone || '—'}</div>
+        </div>
+        <div class="text-end">
+          <span class="badge-status ${(String(staff.status||'').toLowerCase() === 'active') ? 'badge-active' : 'badge-relieved'}">
+            ${(staff.status||'N/A').toUpperCase()}
+          </span>
+          <div class="small-muted mt-2">Generated: ${new Date().toLocaleString()}</div>
+        </div>
+      </div>
+    `;
+
+    // Salary Table & KPI
+    const salaryTbody = document.querySelector('#salary-table tbody');
+    salaryTbody.innerHTML = '';
+    const history = analytics.salaryHistory || [];
+    if (!history.length) document.getElementById('no-salary-msg').textContent = 'No salary history available.';
+    else {
+      history.forEach(r => {
+        const d = new Date(r.paid_date);
+        const paidDisplay = isNaN(d.getTime()) ? String(r.paid_date) : d.toLocaleDateString();
+        salaryTbody.innerHTML += `<tr>
+          <td>${r.month}</td>
+          <td>₹${r.basicPay.toLocaleString()}</td>
+          <td>₹${r.hra.toLocaleString()}</td>
+          <td>₹${r.da.toLocaleString()}</td>
+          <td>₹${r.deductions.toLocaleString()}</td>
+          <td>₹${r.grossSalary.toLocaleString()}</td>
+          <td>₹${r.net_salary.toLocaleString()}</td>
+          <td>${paidDisplay}</td>
+        </tr>`;
+      });
+      
+    }
+
+    document.getElementById('totalSalary').textContent = history.reduce((s,r)=>s+safeNum(r.net_salary),0).toLocaleString();
+    document.getElementById('totalDeductions').textContent = history.reduce((s,r)=>s+safeNum(r.deductions),0).toLocaleString();
+    document.getElementById('highestSalary').textContent = history.length ? Math.max(...history.map(r=>safeNum(r.net_salary))).toLocaleString() : 0;
+
+    // Charts
+    const months = history.map(r => r.month);
+    const netSalaries = history.map(r => r.net_salary);
+    const grossArr = history.map(r => r.grossSalary);
+    const deductionsArr = history.map(r => r.deductions);
+
+    const salaryCtx = document.getElementById('salaryTrend').getContext('2d');
+    if (salaryTrendChart) salaryTrendChart.destroy();
+    salaryTrendChart = new Chart(salaryCtx, {
+      type: 'line',
+      data: { labels: months, datasets: [{ label: 'Net Salary', data: netSalaries, borderColor: '#007bff', backgroundColor: 'rgba(0,123,255,0.08)', fill: true, tension:0.3, pointRadius:4, pointBackgroundColor:'#007bff' }] },
+      options: { responsive:true, scales:{ y:{ beginAtZero:true } }, plugins:{ legend:{ display:false } } }
+    });
+
+    const deductionCtx = document.getElementById('deductionChart').getContext('2d');
+    if (deductionChart) deductionChart.destroy();
+    deductionChart = new Chart(deductionCtx, {
+      type: 'doughnut',
+      data: { labels:['Gross Salary','Deductions'], datasets:[{data:[grossArr.reduce((s,n)=>s+n,0), deductionsArr.reduce((s,n)=>s+n,0)], backgroundColor:['#28a745','#dc3545']}] },
+      options:{ responsive:true, plugins:{ legend:{ position:'bottom' } } }
+    });
+    
+  })();
+
+  // Back button
+  const backBtn = document.getElementById('backBtn');
+  if (staffId) backBtn.href = `/staff/dashboard.html?staff_id=${encodeURIComponent(staffId)}`;
+});
+</script>
+
+</body>
+</html>
+

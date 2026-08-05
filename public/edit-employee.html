@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Edit Employee</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <style>
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #489add;
+      color: white;
+      padding: 20px 40px;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      font-size: 18px;
+      font-weight: bold;
+      z-index: 1000;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.4s ease-in-out;
+    }
+
+    .popup.show {
+      display: block;
+      opacity: 1;
+    }
+
+    body {
+      background: #eef5ff;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .container {
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f0f8ff;
+      margin-bottom: 15px;
+      padding: 15px;
+      border-radius: 10px;
+    }
+    .label {
+      font-weight: bold;
+      color: #002244;
+      flex: 1;
+    }
+    .value {
+      color: #004466;
+      flex: 2;
+      text-align: right;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+    }
+    .editable-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #004466;
+      text-align: right;
+    }
+    .editable-input:focus {
+      outline: none;
+      border-bottom: 1px solid #007acc;
+      background: #e0efff;
+    }
+    .edit-icon {
+      color: #007acc;
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2 class="text-center mb-4">Edit Employee Details</h2>
+  <div class="mb-3">
+    <label for="staffIdInput" class="form-label">Enter Employee ID</label>
+    <input type="text" class="form-control" id="staffIdInput" placeholder="e.g. S001xxxxxxxxx" />
+  </div>
+  <button class="btn btn-primary mb-4" onclick="loadEmployee()">Fetch Details</button>
+<button class="btn btn-primary mb-4" onclick="logOut()">Go Back</button>
+  <form id="employeeForm" style="display:none;">
+    <div id="employeeDetails"></div>
+    <button type="submit" class="btn btn-success mt-3">💾 Save Changes</button>
+    <button class="btn btn-success mt-3" onclick="logOut()">Go Back</button>
+  </form>
+</div>
+
+<div id="popup" class="popup">
+  <p id="popup-message"></p>
+</div>
+
+<script>
+   function logOut() {
+    window.history.back(); // goes one step back in browser
+  }
+  let editableFields = ["name", "phone", "email", "designation", "department", "basicPay"];
+
+  function createEditableRow(label, key, value, editable = true) {
+    return `
+      <div class="row">
+        <div class="label">${label}</div>
+        <div class="value">
+          <input type="text" class="editable-input" name="${key}" value="${value}" ${editable ? "disabled" : "readonly"} />
+          ${editable ? `<i class="bi bi-pencil-square edit-icon" onclick="enableEdit(this)"></i>` : "" }
+        </div>
+      </div>
+    `;
+  }
+
+  function enableEdit(icon) {
+    const input = icon.parentElement.querySelector("input");
+    input.disabled = false;
+    input.focus();
+  }
+
+  async function loadEmployee() {
+    const staffId = document.getElementById("staffIdInput").value.trim();
+    if (!staffId) {
+      showPopupError("Please enter a valid Employee ID");
+      return;
+    }
+
+    try {
+      const res = await fetch(`/admin/edit-employee/${staffId}`);
+      if (!res.ok) throw new Error("Employee not found");
+
+      const emp = await res.json();
+      const container = document.getElementById("employeeDetails");
+      container.innerHTML = "";
+
+      container.innerHTML += createEditableRow("Staff ID", "staffId", emp.staffId, false);
+      container.innerHTML += createEditableRow("Name", "name", emp.name);
+      container.innerHTML += createEditableRow("Phone", "phone", emp.phone);
+      container.innerHTML += createEditableRow("Email", "email", emp.email);
+      container.innerHTML += createEditableRow("Designation", "designation", emp.designation);
+      container.innerHTML += createEditableRow("Department", "department", emp.department);
+      container.innerHTML += createEditableRow("Joining Date", "joiningDate", new Date(emp.joiningDate).toISOString().slice(0, 10), false);
+      container.innerHTML += createEditableRow("Basic Pay", "basicPay", emp.basicPay);
+
+      document.getElementById("employeeForm").style.display = "block";
+    } catch (err) {
+      showPopupError(err.message);
+    }
+  }
+
+  document.getElementById("employeeForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const inputs = this.querySelectorAll("input[name]");
+    const payload = {};
+
+    inputs.forEach(input => {
+      payload[input.name] = input.value.trim();
+    });
+
+    const staffId = payload.staffId;
+
+    try {
+      const res = await fetch(`/admin/edit-employee/${staffId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) throw new Error("Failed to update");
+
+      showPopupAndRedirect("✅ Employee updated successfully!");
+    } catch (err) {
+      showPopupError(err.message);
+    }
+  });
+
+  function showPopupAndRedirect(message) {
+    const popup = document.getElementById("popup");
+    const msg = document.getElementById("popup-message");
+
+    popup.style.background = "#4BB543";
+    msg.textContent = message;
+    popup.classList.add("show");
+
+    setTimeout(() => {
+      popup.classList.remove("show");
+      window.location.href = "/admin-home";
+    }, 5000);
+  }
+
+  function showPopupError(message) {
+    const popup = document.getElementById("popup");
+    const msg = document.getElementById("popup-message");
+
+    popup.style.background = "#d9534f";
+    msg.textContent = "❌ " + message;
+    popup.classList.add("show");
+
+    setTimeout(() => {
+      popup.classList.remove("show");
+    }, 4000);
+  }
+</script>
+
+</body>
+</html>

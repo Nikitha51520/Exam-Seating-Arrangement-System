@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Generate Salary</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #eaf3ff;
+      margin: 0;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      height: 100vh;
+    }
+    .container {
+      background: white;
+      border-radius: 10px;
+      padding: 30px 40px;
+      box-shadow: 0 0 10px rgba(0, 123, 255, 0.1);
+      width: 400px;
+    }
+    h2 {
+      margin-bottom: 25px;
+      color: #0a3d62;
+      text-align: center;
+    }
+    label {
+      margin-top: 15px;
+      color: #0a3d62;
+      font-weight: bold;
+      display: block;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #b0c4de;
+      border-radius: 5px;
+      background: #f8fbff;
+    }
+    button {
+      width: 100%;
+      margin-top: 25px;
+      padding: 12px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { background-color: #0056b3; }
+    #filterForm { display: none; }
+    .success-box {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      padding: 15px 25px;
+      border-radius: 10px;
+      display: none;
+      z-index: 1000;
+      animation: fadeInUp 0.5s ease;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Generate Salary</h2>
+
+    <label for="generationType">Generate For:</label>
+    <select id="generationType">
+      <option value="all">All Active Employees</option>
+      <option value="filter">Filter by Staff/Department/Designation</option>
+    </select>
+
+    <div id="filterForm">
+      <label for="staffId">Staff ID:</label>
+      <input type="text" id="staffId" placeholder="e.g., ST001">
+
+      <label for="department">Department:</label>
+      <input type="text" id="department" placeholder="e.g., CSE">
+
+      <label for="designation">Designation:</label>
+      <input type="text" id="designation" placeholder="e.g., Assistant Professor">
+    </div>
+
+    <label for="month">Salary Month:</label>
+    <input type="month" id="month" required>
+
+    <button id="generateBtn">Generate Salary</button>
+    <button id="backBtn" onclick="goBack()">⬅ Back</button>
+  </div>
+
+  <div id="successMessage" class="success-box"></div>
+
+  <script>
+    function goBack() {
+    // Redirect to admin dashboard (change if needed)
+    window.location.href = "/admin-home.html";  
+  }
+    const typeSelector = document.getElementById("generationType");
+    const filterForm = document.getElementById("filterForm");
+    const successBox = document.getElementById("successMessage");
+
+    typeSelector.addEventListener("change", () => {
+      filterForm.style.display = typeSelector.value === "filter" ? "block" : "none";
+    });
+
+    function getLastDateOfMonth(monthValue) {
+      const [year, month] = monthValue.split("-");
+      return new Date(year, month, 0).toISOString().split("T")[0];
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", async () => {
+      const type = typeSelector.value;
+      const month = document.getElementById("month").value;
+      if (!month) return alert("Please select a salary month.");
+
+      const paidDate = getLastDateOfMonth(month);
+      const body = { type, month, paidDate };
+
+      if (type === "filter") {
+        body.staffId = document.getElementById("staffId").value.trim();
+        body.department = document.getElementById("department").value.trim();
+        body.designation = document.getElementById("designation").value.trim();
+      }
+
+      try {
+        const response = await fetch("/admin/generate-salary", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const result = await response.json();
+
+        if (result.success) {
+          successBox.textContent = `✅ Salary generated for ${result.count} employee(s).`;
+          successBox.style.display = "block";
+          setTimeout(() => window.location.href = "/admin-home.html", 3000);
+        } else {
+          alert("❌ Error: " + result.error);
+        }
+      } catch (err) {
+        console.error(err);
+        alert("❌ Server error. Try again later.");
+      }
+    });
+  </script>
+</body>
+</html>

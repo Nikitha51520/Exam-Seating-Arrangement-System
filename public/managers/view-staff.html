@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Staff Analytics</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- html2pdf (includes html2canvas) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+
+  <style>
+    body { background-color: #f4f9ff; }
+    .card { border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+    .profile-card h3 { color: #007bff; }
+    .badge-status { padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; }
+    .badge-active { background: #28a745; color: white; }
+    .badge-relieved { background: #dc3545; color: white; }
+    table tbody tr:hover { background-color: rgba(0, 123, 255, 0.04); }
+    .chart-container { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); margin-bottom: 18px; }
+    .btn-custom { background: linear-gradient(45deg, #007bff, #00c6ff); border: none; color: white; font-weight: 600; border-radius: 8px; padding: 10px 18px; }
+    .kpi-card { cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .kpi-card:hover { transform: translateY(-4px); box-shadow: 0 8px 22px rgba(0,0,0,0.12); }
+    .small-muted { color: #6c757d; font-size: 0.9rem; }
+    /* ensure clones used for PDF are readable */
+    .pdf-clone { background: white; padding: 12px; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(45deg, #007bff, #00c6ff);">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/managers/dashboard.html">Manager Dashboard</a>
+  </div>
+</nav>
+
+<div class="container mt-4" id="analytics-content">
+
+  <!-- Profile Section -->
+  <div id="staff-details" class="profile-card card p-4 mb-4"></div>
+
+  <!-- KPI Cards -->
+  <div class="row g-4 mb-4" id="kpi-row">
+    <div class="col-md-4">
+      <div class="card text-center p-4 kpi-card" data-target="#salaryTrend">
+        <h6 class="text-muted">Total Salary Paid</h6>
+        <h3 class="fw-bold text-primary" id="totalSalary">0</h3>
+        <div class="small-muted">Sum of net salary</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-center p-4 kpi-card" data-target="#deductionChart">
+        <h6 class="text-muted">Total Deductions</h6>
+        <h3 class="fw-bold text-danger" id="totalDeductions">0</h3>
+        <div class="small-muted">Sum of deductions</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-center p-4 kpi-card" data-target="#salaryTable">
+        <h6 class="text-muted">Highest Month’s Salary</h6>
+        <h3 class="fw-bold text-success" id="highestSalary">0</h3>
+        <div class="small-muted">Max net salary</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Salary History Table -->
+  <div class="card p-4 mb-4" id="salaryTable">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Salary History</h4>
+      <div class="small-muted">Data sourced from <strong>salary</strong> table (salary date/month)</div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover" id="salary-table">
+        <thead class="table-primary">
+          <tr>
+            <th>Month</th>
+            <th>Basic Pay</th>
+            <th>HRA</th>
+            <th>DA</th>
+            <th>Deductions</th>
+            <th>Gross Salary</th>
+            <th>Net Salary</th>
+            <th>Paid Date</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="no-salary-msg" class="text-muted mt-2"></div>
+  </div>
+
+  <!-- Leave History -->
+<div class="card p-4 mb-4" id="leaveHistory">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Leave History</h4>
+    <div class="small-muted">Records from <strong>leave_requests</strong></div>
+  </div>
+
+  <!-- Month-Year Calendar -->
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <input type="month" id="filter-month-year" class="form-control">
+    </div>
+    <div class="col-md-6">
+      <button id="apply-filter" class="btn btn-primary w-100">Apply Filter</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead class="table-warning">
+        <tr>
+          <th>From Date</th>
+          <th>To Date</th>
+          <th>Type</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="leave-body"></tbody>
+    </table>
+  </div>
+  <div id="no-leave-msg" class="text-muted mt-2"></div>
+</div>
+
+
+  <!-- Attendance Summary -->
+   <div class="card p-4 mb-4" id="attendanceSummary">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Attendance Summary</h4>
+    <div class="small-muted">If available in DB</div>
+  </div>
+
+  <!-- Filter Row -->
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <input type="month" id="attendance-month-year" class="form-control">
+    </div>
+    <div class="col-md-6">
+      <button id="apply-attendance-filter" class="btn btn-primary w-100">Apply Filter</button>
+    </div>
+  </div>
+
+  <!-- Summary Table -->
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover text-center">
+      <thead class="table-warning">
+        <tr>
+          <th>Total Working Days</th>
+          <th>Days Worked</th>
+          <th>Paid Leaves</th>
+          <th>Unpaid Leaves</th>
+        </tr>
+      </thead>
+      <tbody id="attendance-body">
+        <tr>
+          <td colspan="4" class="text-muted">Select month and year to see summary</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="no-attendance-msg" class="text-muted mt-2" style="display:none;"></div>
+</div>
+
+
+  <!-- Charts -->
+  <div class="row">
+    <div class="col-md-8">
+      <div class="chart-container">
+        <h5 class="mb-3">Net Salary Trend</h5>
+        <canvas id="salaryTrend" height="160"></canvas>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="chart-container">
+        <h5 class="mb-3">Salary vs Deductions</h5>
+        <canvas id="deductionChart" height="160"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Download Buttons -->
+  <div class="text-end mt-3 mb-5">
+    <button class="btn btn-custom me-2" id="downloadCsv">Download CSV</button>
+    <button class="btn btn-outline-secondary me-2" id="downloadPdf">Export PDF</button>
+    <a class="btn btn-light" href="/managers/manager-dashboard.html">Back</a>
+  </div>
+
+</div>
+
+<script>
+/*
+  view-staff.html
+  - Fetches: /managers/staff-analytics/:id
+            /managers/staff-leave-history/:id
+            /managers/staff-attendance-summary/:id
+  - Exports CSV and PDF (PDF embeds charts as images to avoid rendering issues).
+*/
+
+const urlParams = new URLSearchParams(window.location.search);
+const staffId = urlParams.get('id');
+
+if (!staffId) {
+  alert('No staff id provided. Use ?id=<staffId> in the URL.');
+}
+
+// Chart instances (so we can get dataURL)
+let salaryTrendChart = null;
+let deductionChart = null;
+let _lastAnalytics=null;
+// helper: safe number
+const safeNum = v => (v === null || v === undefined || isNaN(Number(v))) ? 0 : Number(v);
+
+// Fetch analytics (staff + salary)
+// ---- Normalizer: accepts either your original shape OR alternate {profile, salary,...} ----
+function normalizeAnalytics(raw) {
+  if (!raw || typeof raw !== 'object') return { staff: {}, salaryHistory: [] };
+
+  // case 1: already in expected shape
+  if (raw.staff || raw.salaryHistory) {
+    return {
+      staff: raw.staff || {},
+      salaryHistory: Array.isArray(raw.salaryHistory) ? raw.salaryHistory : []
+    };
+  }
+
+  // case 2: alternate shape { profile, salary, leave, attendance }
+  const staff = raw.profile || {};
+  const salaryArr = Array.isArray(raw.salary) ? raw.salary : [];
+
+  const salaryHistory = salaryArr.map(r => {
+    const basic = safeNum(r.basicPay ?? r.basic_pay);
+    const hra = safeNum(r.hra);
+    const da = safeNum(r.da);
+    const deductions = safeNum(r.deductions);
+    const gross = (r.grossSalary ?? r.gross_salary) != null
+      ? safeNum(r.grossSalary ?? r.gross_salary)
+      : basic + hra + da;
+    const month = r.month ?? r.salary_month ?? r.date ?? r.salary_date ?? '';
+    const paid_date = r.paid_date ?? r.salary_date ?? r.paidDate ?? '';
+
+    return {
+      month,
+      basicPay: basic,
+      hra,
+      da,
+      deductions,
+      grossSalary: gross,
+      net_salary: safeNum(r.net_salary ?? (gross - deductions)),
+      paid_date
+    };
+  });
+
+  return { staff, salaryHistory };
+}
+// Fetch analytics (staff + salary)
+async function fetchAnalytics() {
+  try {
+    const res = await fetch(`/managers/staff-analytics/${encodeURIComponent(staffId)}`);
+    if (!res.ok) {
+      console.error('HTTP', res.status);
+      return null;
+    }
+    const data = await res.json();
+    if (data && data.error) {
+      console.warn('API error', data.error);
+      return null;
+    }
+    return data;
+  } catch (err) {
+    console.error('Failed to fetch analytics', err);
+    return null;
+  }
+}
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const staffId = urlParams.get("id"); // ✅ pulled from URL
+  const leaveBody = document.getElementById("leave-body");
+  const noLeaveMsg = document.getElementById("no-leave-msg");
+
+  if (!staffId) {
+    console.error("❌ Staff ID not found in URL");
+    noLeaveMsg.textContent = "Error: Staff ID missing.";
+    return;
+  }
+
+  async function fetchLeaveHistory(month = "", year = "") {
+    try {
+      let url = `/managers/staff-leave-history/${staffId}`;
+      if (month && year) {
+        url += `?month=${month}&year=${year}`;
+      }
+
+      const res = await fetch(url);
+      const data = await res.json();
+
+      leaveBody.innerHTML = "";
+      noLeaveMsg.textContent = "";
+
+      if (!data || data.length === 0) {
+        noLeaveMsg.textContent = "No leave records found.";
+        return;
+      }
+
+      data.forEach(row => {
+        leaveBody.innerHTML += `
+          <tr>
+            <td>${row.fromDate}</td>
+            <td>${row.toDate}</td>
+            <td>${row.leaveType}</td>
+            <td>${row.status}</td>
+          </tr>
+        `;
+      });
+    } catch (err) {
+      console.error("Error fetching leave history:", err);
+    }
+  }
+
+  fetchLeaveHistory();
+
+ document.getElementById("apply-filter").addEventListener("click", () => {
+  const monthYearValue = document.getElementById("filter-month-year").value;
+  if (monthYearValue) {
+    let [year, month] = monthYearValue.split("-");
+    month = parseInt(month, 10); // ✅ Convert to number
+    year = parseInt(year, 10);   // ✅ Convert to number
+    fetchLeaveHistory(month, year);
+  } else {
+    fetchLeaveHistory();
+  }
+});
+
+});
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const staffId = urlParams.get("id"); // ✅ pulled from URL
+
+  const attendanceMonthYearInput = document.getElementById("attendance-month-year");
+  const applyAttendanceFilterBtn = document.getElementById("apply-attendance-filter");
+  const attendanceBody = document.getElementById("attendance-body");
+  const noAttendanceMsg = document.getElementById("no-attendance-msg");
+
+  if (!staffId) {
+    console.error("❌ Staff ID not found in URL");
+    noAttendanceMsg.textContent = "Error: Staff ID missing.";
+    return;
+  }
+
+  // Fetch Attendance Summary
+  async function fetchAttendance(month = "", year = "") {
+    try {
+      let url = `/managers/staff-attendance-summary/${encodeURIComponent(staffId)}`;
+      if (month && year) {
+        url += `?month=${month}&year=${year}`;
+      }
+
+      const res = await fetch(url);
+      const summary = await res.json();
+
+      attendanceBody.innerHTML = "";
+      noAttendanceMsg.textContent = "";
+
+      if (!summary || Object.keys(summary).length === 0) {
+        attendanceBody.innerHTML = `<tr><td colspan="4" class="text-muted">No attendance data available for selected month.</td></tr>`;
+        return;
+      }
+
+      attendanceBody.innerHTML = `
+        <tr>
+          <td>${summary.totalDays || 0}</td>
+          <td>${summary.workedDays || 0}</td>
+          <td>${summary.paidLeaves || 0}</td>
+          <td>${summary.unpaidLeaves || 0}</td>
+        </tr>
+      `;
+    } catch (err) {
+      console.error("Error fetching attendance:", err);
+      attendanceBody.innerHTML = `<tr><td colspan="4" class="text-muted">Failed to load data.</td></tr>`;
+    }
+  }
+
+  // Initial fetch (optional: current month)
+  fetchAttendance();
+
+  // Apply Filter button
+  applyAttendanceFilterBtn.addEventListener("click", () => {
+    const monthYearValue = attendanceMonthYearInput.value;
+    if (monthYearValue) {
+      let [year, month] = monthYearValue.split("-");
+      month = parseInt(month, 10); // ✅ Convert to number
+      year = parseInt(year, 10);   // ✅ Convert to number
+      fetchAttendance(month, year);
+    } else {
+      fetchAttendance();
+    }
+  });
+});
+
+
+
+// Render everything
+(async function init() {
+  const rawAnalytics = await fetchAnalytics();
+  if (!rawAnalytics) {
+    // Still render placeholders instead of exiting, to avoid “no data” dead-end
+    document.getElementById('staff-details').innerHTML = `
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h3 class="mb-1">N/A</h3>
+          <div class="small-muted mb-1">ID: <strong>${staffId}</strong></div>
+          <p class="mb-0">Department: N/A</p>
+          <p class="mb-0">Designation: N/A</p>
+          <div class="small-muted mt-2">Email: — &nbsp; • &nbsp; Phone: —</div>
+        </div>
+        <div class="text-end">
+          <span class="badge-status badge-relieved">N/A</span>
+          <div class="small-muted mt-2">Generated: ${new Date().toLocaleString()}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  const analytics = normalizeAnalytics(rawAnalytics || {});
+  _lastAnalytics = analytics; // keep for CSV
+
+  // --- PROFILE ---
+  const staff = analytics.staff || {};
+  if (rawAnalytics) {
+    document.getElementById('staff-details').innerHTML = `
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h3 class="mb-1">${staff.name || 'N/A'}</h3>
+          <div class="small-muted mb-1">ID: <strong>${staff.staffId || staff.id || '${staffId}'}</strong></div>
+          <p class="mb-0">Department: ${staff.department || 'N/A'}</p>
+          <p class="mb-0">Designation: ${staff.designation || 'N/A'}</p>
+          <div class="small-muted mt-2">Email: ${staff.email || '—'} &nbsp; • &nbsp; Phone: ${staff.phone || '—'}</div>
+        </div>
+        <div class="text-end">
+          <span class="badge-status ${(String(staff.status||'').toLowerCase() === 'active') ? 'badge-active' : 'badge-relieved'}">
+            ${(staff.status||'N/A').toUpperCase()}
+          </span>
+          <div class="small-muted mt-2">Generated: ${new Date().toLocaleString()}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // --- SALARY HISTORY ---
+  const history = analytics.salaryHistory || [];
+  const salaryTbody = document.querySelector('#salary-table tbody');
+  salaryTbody.innerHTML = ''; // clear
+
+  if (!history.length) {
+    document.getElementById('no-salary-msg').textContent = 'No salary history available.';
+  } else {
+    document.getElementById('no-salary-msg').textContent = '';
+    history.forEach(r => {
+      const month = r.month || '';
+      const basic = r.basicPay ?? r.basic_pay ?? 0;
+      const hra = r.hra ?? 0;
+      const da = r.da ?? 0;
+      const deductions = r.deductions ?? 0;
+      const gross = r.grossSalary ?? r.gross_salary ?? (safeNum(basic)+safeNum(hra)+safeNum(da));
+      const net = r.net_salary ?? 0;
+
+      // Display: currency + localized with commas
+      // Paid date: show a readable local date if parsable, else raw
+      let paidDisplay = '';
+      if (r.paid_date) {
+        const d = new Date(r.paid_date);
+        paidDisplay = isNaN(d.getTime()) ? String(r.paid_date) : d.toLocaleDateString();
+      }
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${month}</td>
+        <td>₹${Number(basic).toLocaleString()}</td>
+        <td>₹${Number(hra).toLocaleString()}</td>
+        <td>₹${Number(da).toLocaleString()}</td>
+        <td>₹${Number(deductions).toLocaleString()}</td>
+        <td>₹${Number(gross).toLocaleString()}</td>
+        <td>₹${Number(net).toLocaleString()}</td>
+        <td>${paidDisplay}</td>
+      `;
+      salaryTbody.appendChild(tr);
+    });
+  }
+
+  // --- KPI CALCULATION & ANIMATION ---
+  const totalSalary = history.reduce((s, r) => s + safeNum(r.net_salary), 0);
+  const totalDeductions = history.reduce((s, r) => s + safeNum(r.deductions), 0);
+  const highestSalary = history.length ? Math.max(...history.map(r => safeNum(r.net_salary))) : 0;
+
+  animateCounter("totalSalary", totalSalary);
+  animateCounter("totalDeductions", totalDeductions);
+  animateCounter("highestSalary", highestSalary);
+
+  // --- CHARTS ---
+  const months = history.map(r => r.month || '');
+  const netSalaries = history.map(r => safeNum(r.net_salary));
+  const grossArr = history.map(r => safeNum(r.grossSalary ?? r.gross_salary ?? (safeNum(r.basicPay ?? r.basic_pay)+safeNum(r.hra)+safeNum(r.da))));
+  const deductionsArr = history.map(r => safeNum(r.deductions));
+
+  const salaryCtx = document.getElementById('salaryTrend').getContext('2d');
+  if (salaryTrendChart) salaryTrendChart.destroy();
+  salaryTrendChart = new Chart(salaryCtx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'Net Salary',
+        data: netSalaries,
+        borderColor: '#007bff',
+        backgroundColor: 'rgba(0,123,255,0.08)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 4,
+        pointBackgroundColor: '#007bff'
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  const deductionCtx = document.getElementById('deductionChart').getContext('2d');
+  if (deductionChart) deductionChart.destroy();
+  const totalGross = grossArr.reduce((s, n) => s + n, 0);
+  const totalDed = deductionsArr.reduce((s, n) => s + n, 0);
+  deductionChart = new Chart(deductionCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Gross Salary', 'Deductions'],
+      datasets: [{
+        data: [totalGross, totalDed],
+        backgroundColor: ['#28a745', '#dc3545']
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // --- LEAVE HISTORY ---
+  // If API already returned leaves in alt shape, use it; else fetch.
+  let leaves = Array.isArray(rawAnalytics?.leave) ? rawAnalytics.leave : await fetchLeaves();
+  const leaveBody = document.getElementById('leave-body');
+  leaveBody.innerHTML = '';
+  if (!leaves.length) {
+    document.getElementById('no-leave-msg').textContent = 'No leave records found.';
+  } else {
+    document.getElementById('no-leave-msg').textContent = '';
+    leaves.forEach(l => {
+      const from_date = l.fromDate || l.from_date || l.start_date || l.startDate || '';
+      const to_date = l.toDate || l.to_date || l.end_date || l.endDate || '';
+      const type = l.leaveType || l.type || '';
+      const status = l.status || '';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${from_date}</td><td>${to_date}</td><td>${type}</td><td>${status}</td>`;
+      leaveBody.appendChild(tr);
+    });
+  }
+
+  // --- ATTENDANCE SUMMARY ---
+  const attendance = rawAnalytics?.attendance ? rawAnalytics.attendance : await fetchAttendance();
+  const attList = document.getElementById('attendance-list');
+  attList.innerHTML = '';
+  const attKeys = attendance && Object.keys(attendance).length ? Object.keys(attendance) : [];
+  if (!attKeys.length) {
+    document.getElementById('no-attendance-msg').textContent = 'No attendance data found.';
+  } else {
+    document.getElementById('no-attendance-msg').textContent = '';
+    attKeys.forEach(k => {
+      const li = document.createElement('li');
+      li.className = 'list-group-item d-flex justify-content-between align-items-center';
+      li.innerHTML = `<strong>${k}</strong><span>${attendance[k]}</span>`;
+      attList.appendChild(li);
+    });
+  }
+
+  // --- KPI card click: scroll ---
+  document.querySelectorAll('.kpi-card').forEach(card => {
+    const target = card.dataset.target;
+    card.addEventListener('click', () => {
+      if (target) {
+        const el = document.querySelector(target);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+})(); // init end
+
+// ---------------- CSV export (salary table) ----------------
+// Fixes: UTF-8 BOM, numbers without ₹/commas, PaidDate as safe text (tab-prefixed YYYY-MM-DD)
+document.getElementById('downloadCsv').addEventListener('click', () => {
+  const headers = ['Month','BasicPay','HRA','DA','Deductions','GrossSalary','NetSalary','PaidDate'];
+  const rows = [headers];
+
+  const source = (_lastAnalytics && Array.isArray(_lastAnalytics.salaryHistory) && _lastAnalytics.salaryHistory.length)
+    ? _lastAnalytics.salaryHistory
+    : Array.from(document.querySelectorAll('#salary-table tbody tr')).map(tr => {
+        const tds = tr.querySelectorAll('td');
+        return {
+          month: tds[0]?.innerText,
+          basicPay: tds[1]?.innerText.replace(/[^\d.-]/g,''),
+          hra: tds[2]?.innerText.replace(/[^\d.-]/g,''),
+          da: tds[3]?.innerText.replace(/[^\d.-]/g,''),
+          deductions: tds[4]?.innerText.replace(/[^\d.-]/g,''),
+          grossSalary: tds[5]?.innerText.replace(/[^\d.-]/g,''),
+          net_salary: tds[6]?.innerText.replace(/[^\d.-]/g,''),
+          paid_date: tds[7]?.innerText
+        };
+      });
+
+  source.forEach(r => {
+    const isoPaid = (() => {
+      if (!r.paid_date) return '';
+      const d = new Date(r.paid_date);
+      if (isNaN(d.getTime())) return String(r.paid_date);
+      // YYYY-MM-DD as plain text to avoid Excel auto-format/##### display
+      const mm = String(d.getMonth()+1).padStart(2,'0');
+      const dd = String(d.getDate()).padStart(2,'0');
+      return `\t${d.getFullYear()}-${mm}-${dd}`;
+    })();
+
+    rows.push([
+      r.month ?? '',
+      String(safeNum(r.basicPay ?? r.basic_pay)),
+      String(safeNum(r.hra)),
+      String(safeNum(r.da)),
+      String(safeNum(r.deductions)),
+      String(safeNum(r.grossSalary ?? r.gross_salary ?? (safeNum(r.basicPay ?? r.basic_pay)+safeNum(r.hra)+safeNum(r.da)))),
+      String(safeNum(r.net_salary)),
+      isoPaid
+    ]);
+  });
+
+  const BOM = '\ufeff'; // UTF-8 BOM so Excel reads Unicode correctly (₹ etc.)
+  const csv = BOM + rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `staff_${staffId}_salary_history.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('downloadPdf').addEventListener('click', async () => {
+  const container = document.getElementById('analytics-content');
+  const clone = container.cloneNode(true);
+
+  // --- Convert charts to images ---
+  try {
+    if (salaryTrendChart) {
+      const img = document.createElement('img');
+      img.src = salaryTrendChart.toBase64Image();
+      img.style.width = '100%';
+      img.style.height = 'auto';
+      const origCanvas = clone.querySelector('#salaryTrend');
+      if (origCanvas) origCanvas.parentNode.replaceChild(img, origCanvas);
+    }
+    if (deductionChart) {
+      const img2 = document.createElement('img');
+      img2.src = deductionChart.toBase64Image();
+      img2.style.width = '100%';
+      img2.style.height = 'auto';
+      const origCanvas2 = clone.querySelector('#deductionChart');
+      if (origCanvas2) origCanvas2.parentNode.replaceChild(img2, origCanvas2);
+    }
+  } catch (e) {
+    console.warn('Could not convert charts to images for PDF:', e);
+  }
+
+  // --- Create wrapper with PDF-friendly styles ---
+  const wrapper = document.createElement('div');
+  wrapper.className = 'pdf-clone';
+  wrapper.style.padding = '18px';
+  wrapper.style.fontFamily = 'Arial, sans-serif';
+  wrapper.appendChild(clone);
+
+  wrapper.style.width = '100%';
+  wrapper.style.boxSizing = 'border-box';
+
+  // --- Inject table-friendly CSS dynamically ---
+  const style = document.createElement('style');
+  style.innerHTML = `
+    .pdf-clone table { 
+      width: 100%; 
+      max-width: 100%; 
+      table-layout: fixed; 
+      word-wrap: break-word; 
+      border-collapse: collapse; 
+      page-break-inside: auto; 
+    }
+    .pdf-clone tr { 
+      page-break-inside: avoid; 
+      page-break-after: auto; 
+    }
+    .pdf-clone thead { display: table-header-group; }
+    .pdf-clone tfoot { display: table-footer-group; }
+    .pdf-clone img { max-width: 100%; height: auto; }
+
+    .pdf-clone th, .pdf-clone td {
+      padding: 4px 6px;
+      font-size: 10pt;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    /* Ensure wide tables shrink to fit page */
+    .pdf-clone table {
+      transform-origin: top left;
+    }
+  `;
+  wrapper.appendChild(style);
+
+  // --- html2pdf options ---
+  const opt = {
+    margin:       [10, 10, 10, 10],
+    filename:     `staff_${staffId}_analytics.pdf`,
+    image:        { type: 'jpeg', quality: 0.95 },
+    html2canvas:  { scale: 2, useCORS: true, logging: false, scrollY: 0 },
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak:    { mode: ['css', 'legacy'] }
+  };
+
+  // --- Generate PDF ---
+  html2pdf().set(opt).from(wrapper).save();
+});
+
+
+// ---------------- Animated Counter ----------------
+function animateCounter(id, value) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const duration = 900;
+  const steps = Math.max(30, Math.floor(duration / 16));
+  let current = 0;
+  const increment = value / steps;
+  let step = 0;
+  const timer = setInterval(() => {
+    step++;
+    current += increment;
+    if (step >= steps) {
+      current = value;
+      clearInterval(timer);
+    }
+    el.textContent = Math.floor(current).toLocaleString();
+  }, 16);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Staff Dashboard | Salary Acquittance</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+/* Bounce animation */
+@keyframes jump {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-15px); }
+  60% { transform: translateY(-8px); }
+}
+
+#chatbot-btn.jump {
+  animation: jump 1s ease;
+}
+
+
+
+    body {
+      background: #f4faff;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .dashboard-container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 30px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    .header-title {
+      text-align: center;
+      color: #007acc;
+      font-weight: 600;
+      margin-bottom: 25px;
+    }
+    .card {
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+    }
+    .salary-history-table th {
+      background-color: #e3f3ff;
+    }
+  #chat-send:disabled {
+    filter: blur(2px);
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+  <h2 class="header-title">👋 Welcome, <span id="staffName">...</span></h2>
+
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h5>📋 Staff Details</h5>
+        <p><strong>ID:</strong> <span id="staffId">...</span></p>
+        <p><strong>Department:</strong> <span id="staffDept">...</span></p>
+        <p><strong>Designation:</strong> <span id="staffDesig">...</span></p>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h5>💰 Latest Salary</h5>
+        <p><strong>Month:</strong> <span id="salaryMonth">...</span></p>
+        <p><strong>Amount:</strong> ₹<span id="salaryAmount">...</span></p>
+        <p><strong>Paid On:</strong> <span id="paidDate">...</span></p>
+        <button id="generatePayslipBtn" class="btn btn-outline-primary mt-2 me-2">⚙️ Generate Payslip</button>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-3 mb-4">
+    <h5>📆 Recent Salary History</h5>
+    <table class="table table-bordered salary-history-table">
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th>Amount (₹)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="salaryTableBody">
+        <!-- Filled by JS -->
+      </tbody>
+    </table>
+    <div class="text-end">
+      <button class="btn btn-outline-primary" id="viewFullHistoryBtn">📜 View Full Salary History</button>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card text-center p-4 shadow-sm" style="border-left: 6px solid #007acc;">
+      <h5>📝 Apply Leave</h5>
+      <p>Request time off with ease and transparency.</p>
+      <button class="btn btn-outline-success mt-2" onclick="goToApplyLeave()">Apply Now</button>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card text-center p-4 shadow-sm" style="border-left: 6px solid #ffa500;">
+      <h5>📚 Leave History</h5>
+      <p>View past leave applications and their status.</p>
+      <button class="btn btn-outline-info mt-2" onclick="goToLeaveHistory()">View History</button>
+    </div>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-12">
+    <div class="card text-center p-4 shadow-sm" style="border-left: 6px solid #28a745;">
+      <h5>📊 Analytics</h5>
+      <p>View your leave usage, salary trends, and other insights.</p>
+      <button class="btn btn-outline-success mt-2" id="viewAnalyticsBtn">View Analytics</button>
+    </div>
+  </div>
+</div>
+
+
+
+  <div class="text-start">
+    <a id="raiseQueryBtn" class="btn btn-warning">Raise Query</a>
+
+    <button class="btn btn-danger ms-2" onclick="logout()">🔓 Logout</button>
+  </div>
+</div>
+<!-- Chatbot Button -->
+<div id="chatbot-btn" style="position:fixed; bottom:20px; right:20px; background:#007acc; color:white; width:60px; height:60px; border-radius:50%; display:flex; justify-content:center; align-items:center; font-size:28px; cursor:pointer; box-shadow:0 4px 8px rgba(0,0,0,0.2);">
+  💬
+</div>
+
+<!-- Chat Window -->
+<div id="chatbot-window" style="display:none; position:fixed; bottom:90px; right:20px; width:350px; height:450px; background:white; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.3); overflow:hidden; flex-direction:column;">
+  <div style="background:#007acc; color:white; padding:10px; font-weight:bold;">Staff Assistant</div>
+  <div id="chat-messages" style="flex:1; padding:10px; overflow-y:auto; font-size:14px;"></div>
+  
+  <!-- Footer: Input + Send + Voice + Mute -->
+  <div style="display:flex; border-top:1px solid #ddd; padding:5px; gap:5px; align-items:center;">
+    <input id="chat-input" type="text" placeholder="Ask something..." style="flex:1; padding:8px; border:1px solid #ccc; border-radius:4px; outline:none;">
+    <button id="chat-send" style="background:#007acc; color:white; border:none; padding:8px 12px; border-radius:4px; cursor:pointer;">Send</button>
+    <button id="voice-input" title="Voice input" style="background:#00aa00; color:white; border:none; border-radius:50%; width:36px; height:36px; font-size:18px; cursor:pointer;">🎤</button>
+    <button id="voice-toggle" title="Mute/Unmute" style="background:#007acc; color:white; border:none; border-radius:50%; width:36px; height:36px; font-size:18px; cursor:pointer;">🔊</button>
+  </div>
+</div>
+
+
+<script>
+let voiceEnabled = true;
+
+// Toggle voice on/off
+const voiceToggle = document.getElementById("voice-toggle");
+voiceToggle.onclick = () => {
+  voiceEnabled = !voiceEnabled;
+  voiceToggle.textContent = voiceEnabled ? "🔊" : "🔇";
+  if (!voiceEnabled) window.speechSynthesis.cancel();
+};
+
+// Chatbot elements
+const chatbotBtn = document.getElementById("chatbot-btn");
+const chatWindow = document.getElementById("chatbot-window");
+const chatMessages = document.getElementById("chat-messages");
+const chatInput = document.getElementById("chat-input");
+const chatSend = document.getElementById("chat-send");
+
+// Toggle chat window
+chatbotBtn.onclick = () => {
+  chatWindow.style.display = chatWindow.style.display === "none" ? "flex" : "none";
+};
+
+// Typing + single-utterance TTS
+function speakText(text) {
+  if (!voiceEnabled || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel(); // Stop previous
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  utter.rate = 1;
+  window.speechSynthesis.speak(utter);
+}
+
+// Typing effect
+function typeText(text, element) {
+  element.innerHTML = "";
+  let i = 0;
+  const interval = setInterval(() => {
+    element.innerHTML += text[i];
+    element.scrollTop = chatMessages.scrollHeight;
+    i++;
+    if (i >= text.length) clearInterval(interval);
+  }, 20);
+}
+
+// Send message function
+async function sendMessage(message) {
+  if (!message) return;
+
+  // User message
+  chatMessages.innerHTML += `<div style="margin-bottom:8px; color:blue;"><b>You:</b> ${message}</div>`;
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  chatInput.value = "";
+
+  // Bot placeholder
+  const botDiv = document.createElement("div");
+  botDiv.style.color = "green";
+  botDiv.style.marginBottom = "8px";
+
+  const botLabel = document.createElement("b");
+  botLabel.textContent = "Bot: ";
+  botDiv.appendChild(botLabel);
+
+  const botMessage = document.createElement("span");
+  botMessage.textContent = "...typing";
+  botDiv.appendChild(botMessage);
+  chatMessages.appendChild(botDiv);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+
+  try {
+    const res = await fetch("/staffChat/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ staff_id: getStaffId(), message })
+    });
+    const data = await res.json();
+
+    // Redirect immediately if backend requests
+    if (data.redirect) {
+      window.location.href = data.redirect;
+      return;
+    }
+
+    // Typing + TTS
+    botMessage.textContent = "";
+    typeText(data.reply, botMessage);
+    speakText(data.reply);
+
+  } catch (err) {
+    botMessage.textContent = "Sorry, an error occurred.";
+  }
+}
+
+// Send button click
+chatSend.onclick = () => sendMessage(chatInput.value.trim());
+
+// Enter key
+chatInput.addEventListener("keypress", (e) => {
+  if (e.key === "Enter") sendMessage(chatInput.value.trim());
+});
+
+// Dummy staff_id
+function getStaffId() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("staff_id");
+}
+
+// Voice input using Web Speech API
+const voiceInputBtn = document.getElementById("voice-input");
+voiceInputBtn.onclick = () => {
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    alert("Your browser does not support voice input.");
+    return;
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.start();
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    chatInput.value = transcript;
+    sendMessage(transcript);
+  };
+
+  recognition.onerror = (event) => {
+    console.error("Voice input error:", event.error);
+  };
+};
+</script>
+
+<script>
+  document.getElementById("viewAnalyticsBtn").addEventListener("click", () => {
+  const staffId = getStaffId();
+  if (!staffId) {
+    alert("Staff ID not found. Please login again.");
+    return;
+  }
+  // Redirect to analytics page with staff_id in query params
+  window.location.href = `/staff/view-staff-analytics.html?staff_id=${staffId}`;
+});
+
+  // 🔁 Utility to get staff ID from URL
+  function getStaffId() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("staff_id");
+  }
+
+  // ✅ Load dashboard data
+  async function loadDashboardData() {
+    const staffId = getStaffId();
+    if (!staffId) {
+      alert("Invalid Staff ID. Please login again.");
+      return;
+    }
+
+    try {
+      const response = await fetch(`/staff/dashboard-data?staff_id=${staffId}`);
+      const result = await response.json();
+      const { staffDetails, latestSalary, recentSalaries } = result;
+
+      // Populate staff details
+      document.getElementById("staffName").textContent = staffDetails.name || "N/A";
+      document.getElementById("staffId").textContent = staffDetails.staffId || "N/A";
+      document.getElementById("staffDept").textContent = staffDetails.department || "N/A";
+      document.getElementById("staffDesig").textContent = staffDetails.designation || "N/A";
+
+      // Populate latest salary info
+      if (latestSalary) {
+        document.getElementById("salaryMonth").textContent = latestSalary.month || "N/A";
+        document.getElementById("salaryAmount").textContent = latestSalary.net_salary || "0";
+        const paidDate = latestSalary.paid_date ? new Date(latestSalary.paid_date).toDateString() : "N/A";
+        document.getElementById("paidDate").textContent = paidDate;
+      }
+
+      // Populate salary history table
+      const tableBody = document.getElementById("salaryTableBody");
+      tableBody.innerHTML = "";
+      recentSalaries.forEach(sal => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${sal.month}</td>
+          <td>${sal.net_salary || 0}</td>
+          <td>${sal.status || 'Paid'}</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    } catch (err) {
+      console.error("Dashboard error:", err);
+      alert("Failed to load dashboard data.");
+    }
+  }
+
+  // 🧾 Generate Payslip
+  async function downloadPayslip() {
+  const staffId = getStaffId();
+  const monthInput = prompt("Enter month in format YYYY-MM (e.g., 2025-07):");
+  if (!monthInput || !/^[0-9]{4}-[0-9]{2}$/.test(monthInput)) {
+    alert("Invalid month format.");
+    return;
+  }
+
+  try {
+    const response = await fetch(`/staff/generate-payslip`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ staffId: staffId, month: monthInput }) // ✅ fixed key here
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(errText);
+    }
+
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Payslip_${monthInput}_${Date.now()}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error("Payslip error:", err);
+    alert("Error generating payslip: " + err.message);
+  }
+}
+
+
+  // 🔓 Logout
+  function logout() {
+    window.location.href = "/employee-login.html";
+  }
+
+  // 🔗 Navigation
+  function goToApplyLeave() {
+    const staffId = getStaffId();
+    window.location.href = `/staff/leave-request.html?staff_id=${staffId}`;
+  }
+
+  function goToLeaveHistory() {
+    const staffId = getStaffId();
+    window.location.href = `/staff/leave-history.html?staff_id=${staffId}`;
+  }
+
+  document.getElementById("generatePayslipBtn").addEventListener("click", downloadPayslip);
+  document.getElementById("viewFullHistoryBtn").addEventListener("click", () => {
+    const staffId = getStaffId();
+    window.location.href = `/staff/salary-history-page?staff_id=${staffId}`;
+  });
+  document.getElementById("raiseQueryBtn").href = `/staff/raise-query-page.html?staff_id=${getStaffId()}`;
+
+  // 🚀 Load dashboard
+  window.onload = loadDashboardData;
+</script>
+
+</body>
+
+</html>
